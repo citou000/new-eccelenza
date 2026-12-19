@@ -1,0 +1,6 @@
+{
+  "name": "eccelenza-admin",
+  "description": "Système de gestion de stock et de commandes de verres optiques Eccelenza.",
+  "permissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,3 @@
+-- Intentionally contains no tenant, user, or business data.
+-- Create local tenants through the public company registration workflow.
+-- Add only explicitly approved, non-production optical reference fixtures here.

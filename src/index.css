@@ -1,0 +1,533 @@
+@import "tailwindcss";
+
+/*
+|--------------------------------------------------------------------------
+| DESIGN SYSTEM — APPLICATION UI
+|--------------------------------------------------------------------------
+| Source of truth for the application's visual foundations.
+|
+| Conventions are derived from the existing React components and Tailwind
+| classes supplied for analysis. Where the original code uses Tailwind's
+| built-in palette (gray, emerald, amber, rose), those palette values remain
+| the source of truth rather than being duplicated as custom hex values.
+|
+| Icon conventions (Lucide React), component behavior and usage guidance
+| are documented in comments because they are implementation conventions,
+| not CSS properties.
+|--------------------------------------------------------------------------
+*/
+
+/*
+|--------------------------------------------------------------------------
+| 1. THEME TOKENS
+|--------------------------------------------------------------------------
+| Tailwind CSS v4 theme variables.
+| These tokens generate utilities such as bg-primary, text-primary,
+| hover:bg-primary-hover and text-text.
+|--------------------------------------------------------------------------
+*/
+
+@theme {
+  /* Brand palette */
+  --color-primary: #1a371b;
+  --color-primary-hover: #165219;
+  --color-text: #2b6d2d;
+
+  /*
+   * Radius aliases.
+   * These map to the radius values observed in the existing components:
+   * 4px  = rounded
+   * 6px  = rounded-md
+   * 8px  = rounded-lg
+   * 16px = rounded-2xl
+   *
+   * Use the standard Tailwind radius utilities where practical.
+   */
+  --radius-badge: 0.25rem;
+  --radius-filter: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-surface: 1rem;
+}
+
+/*
+|--------------------------------------------------------------------------
+| 2. GLOBAL DESIGN TOKENS
+|--------------------------------------------------------------------------
+| Semantic aliases for use in custom CSS when a utility class is not
+| sufficient. Tailwind utilities remain preferred in React components.
+|--------------------------------------------------------------------------
+*/
+
+:root {
+  /* Brand */
+  --ds-color-primary: #1a371b;
+  --ds-color-primary-hover: #165219;
+  --ds-color-text-green: #2b6d2d;
+
+  /* Neutral surfaces and text — aligned with Tailwind gray scale */
+  --ds-color-white: #ffffff;
+  --ds-color-gray-50: #f9fafb;
+  --ds-color-gray-100: #f3f4f6;
+  --ds-color-gray-200: #e5e7eb;
+  --ds-color-gray-300: #d1d5db;
+  --ds-color-gray-400: #9ca3af;
+  --ds-color-gray-500: #6b7280;
+  --ds-color-gray-600: #4b5563;
+  --ds-color-gray-700: #374151;
+  --ds-color-gray-900: #111827;
+
+  /* Semantic states — aligned with Tailwind emerald palette */
+  --ds-color-success-bg: #ecfdf5;
+  --ds-color-success-border: #a7f3d0;
+  --ds-color-success-text: #047857;
+
+  /* Semantic states — aligned with Tailwind amber palette */
+  --ds-color-warning-bg: #fffbeb;
+  --ds-color-warning-border: #fde68a;
+  --ds-color-warning-text: #b45309;
+
+  /* Semantic states — aligned with Tailwind rose palette */
+  --ds-color-danger-bg: #fff1f2;
+  --ds-color-danger-border: #fecdd3;
+  --ds-color-danger-text: #be123c;
+
+  /* Border radius */
+  --ds-radius-badge: 0.25rem;
+  --ds-radius-filter: 0.375rem;
+  --ds-radius-control: 0.5rem;
+  --ds-radius-surface: 1rem;
+  --ds-radius-pill: 9999px;
+
+  /* Borders */
+  --ds-border-width: 1px;
+  --ds-border-color: var(--ds-color-gray-200);
+  --ds-divider-color: var(--ds-color-gray-100);
+
+  /*
+   * Shadows are intentionally not defined as design tokens.
+   * The existing interface favors borders and surface contrast.
+   */
+}
+
+/*
+|--------------------------------------------------------------------------
+| 3. BASE STYLES
+|--------------------------------------------------------------------------
+| Keep global styling restrained. Component-specific styling should
+| generally be implemented with Tailwind utilities in React.
+|--------------------------------------------------------------------------
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ds-color-gray-100);
+  color: var(--ds-color-gray-900);
+}
+
+button {
+  cursor: pointer;
+}
+
+.branch-create-dialog::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+
+/*
+|--------------------------------------------------------------------------
+| 4. OPTIONAL SEMANTIC UTILITY CLASSES
+|--------------------------------------------------------------------------
+| Use these when a reusable semantic class is clearer than repeating
+| several Tailwind utilities. Existing Tailwind utilities are still valid.
+|--------------------------------------------------------------------------
+*/
+
+/* Success */
+.ds-status-success {
+  color: var(--ds-color-success-text);
+  background-color: var(--ds-color-success-bg);
+  border: var(--ds-border-width) solid var(--ds-color-success-border);
+  border-radius: var(--ds-radius-badge);
+}
+
+/* Warning */
+.ds-status-warning {
+  color: var(--ds-color-warning-text);
+  background-color: var(--ds-color-warning-bg);
+  border: var(--ds-border-width) solid var(--ds-color-warning-border);
+  border-radius: var(--ds-radius-badge);
+}
+
+/* Danger / error */
+.ds-status-danger {
+  color: var(--ds-color-danger-text);
+  background-color: var(--ds-color-danger-bg);
+  border: var(--ds-border-width) solid var(--ds-color-danger-border);
+  border-radius: var(--ds-radius-badge);
+}
+
+/* Standard bordered surface */
+.ds-surface {
+  background-color: var(--ds-color-white);
+  border: var(--ds-border-width) solid var(--ds-border-color);
+  border-radius: var(--ds-radius-surface);
+}
+
+/* Standard form control */
+.ds-control {
+  background-color: var(--ds-color-white);
+  border: var(--ds-border-width) solid var(--ds-border-color);
+  border-radius: var(--ds-radius-control);
+  color: var(--ds-color-gray-900);
+}
+
+.ds-control:focus {
+  border-color: color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
+  outline: none;
+}
+
+/*
+|--------------------------------------------------------------------------
+| 5. COMPONENT AND INTERACTION CONVENTIONS
+|--------------------------------------------------------------------------
+| These comments are intentional design-system documentation for both
+| developers and coding agents. They do not create additional CSS classes.
+|--------------------------------------------------------------------------
+|
+| BUTTONS
+| - Primary: bg-primary, hover:bg-primary-hover, text-white, rounded-lg.
+| - Secondary: bg-white, border border-gray-200, text-gray-600.
+| - Active filter: bg-primary/10, text-primary, border-primary/20.
+| - Inactive filter: bg-white, text-gray-600, border-gray-200.
+| - Floating action: bg-primary, text-white, rounded-full.
+| - Prefer transition-colors for color transitions.
+|
+| INPUTS AND SELECTS
+| - White background.
+| - border border-gray-200.
+| - rounded-lg for standard inputs.
+| - text-sm for normal input content.
+| - Gray placeholder and primary-colored focus border.
+| - Do not add decorative shadows.
+|
+| TABLES
+| - White surface.
+| - border-gray-200 for outer/structural borders.
+| - divide-gray-100 for subtle row separators.
+| - gray-600 / gray-700 for secondary and regular content.
+| - gray-900 for important values.
+| - Use subtle hover backgrounds, e.g. hover:bg-emerald-50/40.
+| - Selected rows may use bg-emerald-50/60.
+|
+| BADGES
+| - Compact padding and text-xs.
+| - rounded or rounded-full depending on the component.
+| - Status badges use matching semantic background, text and border colors.
+|
+| ICONS — LUCIDE REACT
+| - lucide-react is the exclusive icon library.
+| - Prefer the standard outline appearance.
+| - Do not use emoji as interface icons.
+| - size-3: compact badges.
+| - size-3.5: status indicators.
+| - size-4: standard actions, buttons and inputs.
+| - size-5: prominent interface actions.
+| - size-6: floating action buttons.
+|
+| ICON COLOR STATES
+| - Inactive/default: text-gray-400 or text-gray-500.
+| - Active/selected: text-primary; optionally pair with bg-primary/10.
+| - Disabled: text-gray-300.
+| - Success: text-emerald-700.
+| - Warning: text-amber-700.
+| - Error/danger: text-rose-700.
+| - Icons inside buttons should normally inherit the button's foreground color.
+|
+| BORDERS AND SHADOWS
+| - Standard border: border border-gray-200.
+| - Subtle separators: border-gray-100.
+| - Active border: border-primary/20.
+| - Focus border: focus:border-primary/70.
+| - Keep borders normally 1px.
+| - Avoid unnecessary nested borders.
+| - Do not introduce decorative shadows (shadow-md, shadow-lg, shadow-xl).
+| - Use borders, spacing and surface contrast to establish hierarchy.
+|
+| RESPONSIVE DESIGN
+| - Preserve the project's existing Tailwind responsive breakpoints and patterns.
+| - Keep controls usable on mobile and desktop.
+|
+|--------------------------------------------------------------------------
+| 6. IMPLEMENTATION RULE
+|--------------------------------------------------------------------------
+| Before adding a new visual pattern, inspect existing components and reuse
+| their established classes and conventions. Do not invent arbitrary colors,
+| radiuses, shadows or icon libraries when an existing project convention
+| already covers the use case.
+|--------------------------------------------------------------------------
+*/
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dark {
+  --color-primary: #ffffff;
+  --color-primary-hover: #e5e7eb;
+  --color-text: #86efac;
+}
+
+.auth-panel {
+  background-color: var(--color-primary);
+}
+
+.dark .auth-panel {
+  background-color: #111827;
+}
+
+.dark body {
+  background-color: #111827;
+  color: #f3f4f6;
+}
+
+.dark .bg-white {
+  background-color: #1f2937;
+}
+
+.dark .bg-gray-50,
+.dark .bg-gray-50\/50,
+.dark .bg-gray-50\/60,
+.dark .bg-gray-50\/80 {
+  background-color: #111827;
+}
+
+.dark .bg-gray-100,
+.dark .bg-gray-100\/50 {
+  background-color: #1f2937;
+}
+
+.dark .bg-gray-200 {
+  background-color: #374151;
+}
+
+.dark .bg-gray-900 {
+  background-color: #030712;
+}
+
+.dark .text-gray-900,
+.dark .text-gray-950,
+.dark .text-black {
+  color: #f9fafb;
+}
+
+.dark .text-gray-800 {
+  color: #e5e7eb;
+}
+
+.dark .text-gray-700 {
+  color: #d1d5db;
+}
+
+.dark .text-gray-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-gray-500 {
+  color: #9ca3af;
+}
+
+.dark .text-gray-400 {
+  color: #9ca3af;
+}
+
+.dark .text-gray-300 {
+  color: #6b7280;
+}
+
+.dark .border-gray-100,
+.dark .divide-gray-100 > :not(:last-child) {
+  border-color: #374151;
+}
+
+.dark .border-gray-200,
+.dark .divide-gray-200 > :not(:last-child) {
+  border-color: #4b5563;
+}
+
+.dark .border-gray-300 {
+  border-color: #6b7280;
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-100 {
+  background-color: #064e3b;
+}
+
+.dark .text-emerald-600,
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.dark .border-emerald-200 {
+  border-color: #047857;
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-100 {
+  background-color: #78350f;
+}
+
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-amber-800 {
+  color: #fcd34d;
+}
+
+.dark .border-amber-200 {
+  border-color: #b45309;
+}
+
+.dark .bg-rose-50,
+.dark .bg-rose-100,
+.dark .bg-red-50 {
+  background-color: #881337;
+}
+
+.dark .text-rose-600,
+.dark .text-rose-700,
+.dark .text-red-600 {
+  color: #fda4af;
+}
+
+.dark .border-rose-200,
+.dark .border-red-200 {
+  border-color: #be123c;
+}
+
+.dark .bg-blue-50,
+.dark .bg-blue-100 {
+  background-color: #1e3a8a;
+}
+
+.dark .text-blue-600,
+.dark .text-blue-700 {
+  color: #93c5fd;
+}
+
+.dark .border-blue-200 {
+  border-color: #1d4ed8;
+}
+
+.dark .bg-purple-50,
+.dark .bg-purple-100 {
+  background-color: #581c87;
+}
+
+.dark .text-purple-600,
+.dark .text-purple-700 {
+  color: #d8b4fe;
+}
+
+.dark .border-purple-200 {
+  border-color: #7e22ce;
+}
+
+.dark .bg-primary\/10 {
+  background-color: rgb(22 78 31 / 45%);
+}
+
+.dark .bg-primary {
+  background-color: #ffffff;
+  color: #1a371b;
+}
+
+.dark .hover\:bg-primary\/90:hover,
+.dark .hover\:bg-primary-hover:hover {
+  background-color: #e5e7eb;
+}
+
+.dark .text-primary {
+  color: #86efac;
+}
+
+.dark .border-primary {
+  border-color: #86efac;
+}
+
+.dark .border-primary\/20,
+.dark .border-primary\/30 {
+  border-color: rgb(134 239 172 / 35%);
+}
+
+.dark .sidebar-link-active {
+  background-color: rgb(255 255 255 / 14%);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.dark .sidebar-link-active span {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.dark .group:hover .group-hover\:bg-primary {
+  background-color: #ffffff;
+  color: #1a371b;
+}
+
+.dark [role="switch"].bg-primary > span {
+  background-color: #86efac;
+}
+
+.dark .brand-logo {
+  filter: brightness(0) invert(1);
+}
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-50\/50:hover,
+.dark .hover\:bg-gray-50\/60:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-gray-200:hover {
+  background-color: #374151;
+}
+
+.dark .hover\:text-gray-900:hover,
+.dark .hover\:text-gray-800:hover,
+.dark .group:hover .group-hover\:text-gray-700 {
+  color: #f9fafb;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #9ca3af;
+}
+
+.dark .shadow-xs,
+.dark .shadow-sm {
+  --tw-shadow-color: rgb(0 0 0 / 25%);
+}
