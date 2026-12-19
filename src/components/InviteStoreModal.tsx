@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { toast } from "sonner";
 import { MailPlus, X } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -9,11 +9,12 @@ const STORE_ROLES: InvitationRole[] = ["store_admin", "stock_manager", "order_ma
 
 type InviteStoreModalProps = {
   storeId: string;
+  storeName: string | undefined;
   onClose: () => void;
   onInvited?: () => void | Promise<void>;
 };
 
-export default function InviteStoreModal({ storeId, onClose, onInvited }: InviteStoreModalProps) {
+export default function InviteStoreModal({ storeId, onClose, onInvited, storeName }: InviteStoreModalProps) {
   const [email, setEmail] = useState("");
   const [selectedRole, setSelectedRole] = useState<InvitationRole>("store_admin");
   const [requestKey] = useState(() => crypto.randomUUID());
@@ -29,12 +30,12 @@ export default function InviteStoreModal({ storeId, onClose, onInvited }: Invite
         role: selectedRole,
         requestKey,
       });
-      toast.success("Invitation envoyée par Supabase Auth.");
+      toast.success("Invitation envoyée avec succès.");
       setSaving(false);
       onClose();
       void onInvited?.();
     } catch (error: unknown) {
-      console.error("Store teammate invitation failed:", error);
+      console.error("Envoi de l'invitation a échoué :", error);
       toast.error(
         error instanceof Error
           ? error.message
@@ -66,7 +67,7 @@ export default function InviteStoreModal({ storeId, onClose, onInvited }: Invite
               Inviter un membre
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Une invitation sera envoyée. L'adhésion au magasin sera créée après acceptation.
+              Une invitation sera envoyée. L'adhésion {storeName ? `à ${storeName}` : ""} sera créée après acceptation.
             </p>
           </div>
           <button

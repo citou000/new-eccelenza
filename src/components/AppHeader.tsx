@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import { ChevronDown, LogOut, Settings, UserRoundPlus } from "lucide-react";
 import eccelenzaLogo from "@/assets/logo.svg";
 import { logout } from "@/services/auth.service";
@@ -24,19 +24,22 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
   const name = getUserDisplayName(user);
   const avatarCandidate = metadata.avatar_url ?? metadata.picture;
   const avatarUrl = typeof avatarCandidate === "string" ? avatarCandidate : null;
+  const isStore = access?.kind == "store";
+  const storeName = isStore ? access.store.name : undefined;
   const role = access
-    ? access.kind === "store"
+    ? isStore
       ? access.localRole
       : "client_owner"
     : roleOverride;
-  const workspaceId = access
-    ? access.kind === "store"
+  const storeId = access
+    ? isStore
       ? access.store.id
       : access.client.id
     : null;
-  const isStoreWorkspace =
-    access?.kind === "store" && location.pathname.replace(/\/+$/, "") === `/${access.store.id}`;
-  const canInvite = isStoreWorkspace && access && canManageStoreTeam(access);
+  const normalizedPath = location.pathname.replace(/\/+$/, "");
+  const storeBasePath = storeId ? `/store/${storeId}` : null;
+  const isStoreSection = Boolean(storeBasePath) && (normalizedPath === storeBasePath || normalizedPath.startsWith(`${storeBasePath}`))
+  const canInvite = isStoreSection && access && canManageStoreTeam(access);
   const logoPath = '/store';
   const settingsPath = access
     ? access.kind === "store"
@@ -59,6 +62,7 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
   };
 
   return (
+      <>
     <header className="z-10 w-full border-b border-gray-200 bg-white">
       <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <Link
@@ -135,9 +139,8 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
           </div>
         </div>
       </header>
-      {isStoreWorkspace && <Toaster position="top-center" />}
-      {inviteOpen && canInvite && access?.kind === "store" && workspaceId && (
-        <InviteStoreModal storeId={workspaceId} onClose={() => setInviteOpen(false)} />
+      {inviteOpen && canInvite && access?.kind === "store" && storeId && (
+        <InviteStoreModal storeId={storeId} onClose={() => setInviteOpen(false)} storeName={storeName} />
       )}
     </>
   );

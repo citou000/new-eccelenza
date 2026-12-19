@@ -24,11 +24,13 @@ import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ProtectedRoute, JoinTeamRoute, PublicRoute } from "./components/ProtectedRoute";
 import StoreList from "@/pages/StoreList.tsx";
+import {Toaster} from "sonner";
 
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <Toaster position={"top-center"} />
         <div className="min-h-screen w-full">
           <Routes>
             {/* 1. Routes Publiques */}
