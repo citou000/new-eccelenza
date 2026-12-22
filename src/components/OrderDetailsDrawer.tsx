@@ -250,7 +250,7 @@ export default function OrderDetailsDrawer({
                 type="button"
                 onClick={() => void onStartProcessing(order.id)}
                 disabled={isStartingProcessing || !processingAvailable}
-                className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 text-xs transition-colors cursor-pointer disabled:cursor-wait disabled:cursor-not-allowed"
+                className="w-full bg-primary hover:bg-primary/90 disabled:opacity-60 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 text-xs transition-colors cursor-pointer disabled:cursor-wait"
               >
                 <Clock className="size-4" />
                 <span>

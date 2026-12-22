@@ -107,7 +107,7 @@ function FieldSelect({
         value={value}
         disabled={disabled || options.length === 0}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-[#1a371b] focus:ring-2 focus:ring-[#1a371b]/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+        className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
       >
         <option value="">{placeholder}</option>
 
@@ -556,7 +556,7 @@ export default function AddMovementModal({
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1a371b] focus:ring-2 focus:ring-[#1a371b]/10"
+                      className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                     >
                       <option value="">Choisir une référence...</option>
 
@@ -664,7 +664,7 @@ export default function AddMovementModal({
                       ? "Ex. : -5 ou 10"
                       : "Ex. : 10"
                   }
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-[#1a371b] focus:ring-2 focus:ring-[#1a371b]/10"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
               </div>
 
@@ -678,7 +678,7 @@ export default function AddMovementModal({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Ex. : Réapprovisionnement"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-[#1a371b] focus:ring-2 focus:ring-[#1a371b]/10"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
               </div>
             </section>
