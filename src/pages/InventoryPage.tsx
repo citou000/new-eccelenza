@@ -1,36 +1,46 @@
 import { useEffect, useState } from "react";
 import {
-  Plus,
-  Search,
-  ListFilter,
   AlertTriangle,
-  RefreshCw,
-  Eye,
   CheckCircle2,
-  XCircle,
   ChevronRight,
+  Eye,
+  ListFilter,
+  Plus,
+  RefreshCw,
   RotateCcw,
+  Search,
   Warehouse,
+  XCircle,
 } from "lucide-react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { toast, Toaster } from "sonner";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import { toast } from "sonner";
 import AddLensModal, { type GlassFormData } from "@/components/AddLensModal";
 import LensDetailsDrawer from "@/components/LensDetailsDrawer";
 import TableSkeleton from "@/components/TableSkeleton";
-import DataTable, { type LensData, type DataTableHeader } from "@/components/DataTable";
+import DataTable, {
+  type DataTableHeader,
+  type LensData,
+} from "@/components/DataTable";
 import { treatmentCombination } from "@/data/localData";
 import { useLenses } from "@/hooks/useLenses";
 import { useTreatments } from "@/hooks/useTreatments";
 import { isNetworkError } from "@/utils/authErrors";
-import { getStockStatusSortValue, orderTreatments, parseLensSearch } from "@/utils/stock";
+import {
+  getStockStatusSortValue,
+  orderTreatments,
+  parseLensSearch,
+} from "@/utils/stock";
 import { createMovementAndUpdateStock } from "@/services/movement.service";
 import BackButton from "@/components/BackButton.tsx";
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STOCK_STATUSES = ["Tous", "ok", "low", "out"] as const;
 type InventoryStockStatus = (typeof STOCK_STATUSES)[number];
 
-function isInventoryStockStatus(value: string | null): value is InventoryStockStatus {
+function isInventoryStockStatus(
+  value: string | null,
+): value is InventoryStockStatus {
   return STOCK_STATUSES.some((status) => status === value);
 }
 
@@ -38,19 +48,24 @@ export default function InventoryPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState<string>("");
-  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("Tous");
+  const [selectedSubCategory, setSelectedSubCategory] =
+    useState<string>("Tous");
   const [displayLimit, setDisplayLimit] = useState<number>(50);
   const [selectedLens, setSelectedLens] = useState<LensData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTreatments, setSelectedTreatments] = useState<string>("Tous");
-  const [selectedStockStatus, setSelectedStockStatus] = useState<InventoryStockStatus>(() => {
-    const status = searchParams.get("stockStatus");
-    return isInventoryStockStatus(status) ? status : "Tous";
-  });
+  const [selectedStockStatus, setSelectedStockStatus] =
+    useState<InventoryStockStatus>(() => {
+      const status = searchParams.get("stockStatus");
+      return isInventoryStockStatus(status) ? status : "Tous";
+    });
   const [isFilterVisible, setIsFilterVisible] = useState(false);
 
   const { id: organizationId } = useParams<{ id: string }>();
-  const validOrgId = organizationId && UUID_REGEX.test(organizationId) ? organizationId : undefined;
+  const validOrgId =
+    organizationId && UUID_REGEX.test(organizationId)
+      ? organizationId
+      : undefined;
 
   const {
     lenses: products,
@@ -79,14 +94,17 @@ export default function InventoryPage() {
   const handleUpdateQuantity = async (lensId: string, newStock: number) => {
     const originalItem = products.find((p) => p.id === lensId);
     const originalStock = originalItem?.stock ?? 0;
-    const newStatus: "ok" | "low" | "out" = newStock === 0 ? "out" : newStock <= 5 ? "low" : "ok";
+    const newStatus: "ok" | "low" | "out" =
+      newStock === 0 ? "out" : newStock <= 5 ? "low" : "ok";
     const diff = newStock - originalStock;
 
     // 1. Mise à jour optimiste dans l'état local React (UI réactive)
     setProducts((prev) =>
-        prev.map((item) =>
-            item.id === lensId ? { ...item, stock: newStock, status: newStatus } : item,
-        ),
+      prev.map((item) =>
+        item.id === lensId
+          ? { ...item, stock: newStock, status: newStatus }
+          : item,
+      ),
     );
 
     // 2. Requête Supabase
@@ -102,30 +120,40 @@ export default function InventoryPage() {
       }
 
       if (diff !== 0) reload();
-      toast.success("Quantité et mouvement enregistrés avec succès dans la base de données.");
+      toast.success(
+        "Quantité et mouvement enregistrés avec succès dans la base de données.",
+      );
     } catch (err: any) {
       console.error("Erreur de mise à jour du stock :", err);
       // Rétablir la valeur précédente en cas d'échec
       const prevStatus: "ok" | "low" | "out" =
-          originalStock === 0 ? "out" : originalStock <= 5 ? "low" : "ok";
+        originalStock === 0 ? "out" : originalStock <= 5 ? "low" : "ok";
       setProducts((prev) =>
-          prev.map((item) =>
-              item.id === lensId ? { ...item, stock: originalStock, status: prevStatus } : item,
-          ),
+        prev.map((item) =>
+          item.id === lensId
+            ? { ...item, stock: originalStock, status: prevStatus }
+            : item,
+        ),
       );
 
       if (isNetworkError(err)) {
-        toast.error("Erreur de connexion réseau. Impossible de mettre à jour le stock.");
+        toast.error(
+          "Erreur de connexion réseau. Impossible de mettre à jour le stock.",
+        );
       } else {
-        toast.error(err?.message || "Échec de la mise à jour de la quantité en base de données.");
+        toast.error(
+          err?.message ||
+            "Échec de la mise à jour de la quantité en base de données.",
+        );
       }
     }
   };
 
   const handleCategoryChange = (cat: string) => {
     const available =
-        treatmentCombination.find((c) => c.LensType.toLowerCase() === cat.toLowerCase())
-            ?.treatments ?? [];
+      treatmentCombination.find(
+        (c) => c.LensType.toLowerCase() === cat.toLowerCase(),
+      )?.treatments ?? [];
 
     setSelectedSubCategory(cat);
     setSelectedTreatments((prev) => (available.includes(prev) ? prev : "Tous"));
@@ -166,44 +194,60 @@ export default function InventoryPage() {
   };
 
   const hasActiveFilters =
-      search.trim() !== "" ||
-      selectedSubCategory !== "Tous" ||
-      selectedStockStatus !== "Tous" ||
-      selectedTreatments !== "Tous";
+    search.trim() !== "" ||
+    selectedSubCategory !== "Tous" ||
+    selectedStockStatus !== "Tous" ||
+    selectedTreatments !== "Tous";
 
   const lensSearch = parseLensSearch(search);
   const hasIncompleteSearch = search.trim().length > 0 && lensSearch === null;
 
   const filteredProducts = products.filter((item) => {
-    const itemSubCat = item.subCategory ? item.subCategory.toUpperCase().trim() : "";
+    const itemSubCat = item.subCategory
+      ? item.subCategory.toUpperCase().trim()
+      : "";
     const selectedCat = selectedSubCategory.toUpperCase().trim();
-    const normalizedSelected = selectedTreatments.toLowerCase().replace(/\s+/g, "");
-    const normalizedItem = item.treatments.join("").toLowerCase().replace(/\s+/g, "");
+    const normalizedSelected = selectedTreatments
+      .toLowerCase()
+      .replace(/\s+/g, "");
+    const normalizedItem = item.treatments
+      .join("")
+      .toLowerCase()
+      .replace(/\s+/g, "");
     const normalizedItemReversed = [...item.treatments]
-        .reverse()
-        .join("")
-        .toLowerCase()
-        .replace(/\s+/g, "");
+      .reverse()
+      .join("")
+      .toLowerCase()
+      .replace(/\s+/g, "");
 
     const matchesTreatments =
-        normalizedSelected === "tous" ||
-        normalizedSelected === normalizedItem ||
-        normalizedSelected === normalizedItemReversed;
+      normalizedSelected === "tous" ||
+      normalizedSelected === normalizedItem ||
+      normalizedSelected === normalizedItemReversed;
 
-    const matchesCategory = selectedCat === "TOUS" || itemSubCat === selectedCat;
+    const matchesCategory =
+      selectedCat === "TOUS" || itemSubCat === selectedCat;
     const matchesStockStatus =
-        selectedStockStatus === "Tous" || item.status === selectedStockStatus;
+      selectedStockStatus === "Tous" || item.status === selectedStockStatus;
 
     let matchesCylinder = true;
-    if (lensSearch?.cylinder.kind === "positive") matchesCylinder = item.cylinder > 0;
-    if (lensSearch?.cylinder.kind === "negative") matchesCylinder = item.cylinder < 0;
+    if (lensSearch?.cylinder.kind === "positive")
+      matchesCylinder = item.cylinder > 0;
+    if (lensSearch?.cylinder.kind === "negative")
+      matchesCylinder = item.cylinder < 0;
     if (lensSearch?.cylinder.kind === "exact") {
       matchesCylinder = item.cylinder === lensSearch.cylinder.value;
     }
     const matchesSearch =
-        lensSearch === null || (item.sphere === lensSearch.sphere && matchesCylinder);
+      lensSearch === null ||
+      (item.sphere === lensSearch.sphere && matchesCylinder);
 
-    return matchesSearch && matchesCategory && matchesTreatments && matchesStockStatus;
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesTreatments &&
+      matchesStockStatus
+    );
   });
 
   const visibleProducts = filteredProducts.slice(0, displayLimit);
@@ -214,8 +258,10 @@ export default function InventoryPage() {
         subCategory: form.categorie,
         refractionIndex: Number(form.indice_de_refraction),
         sphere: Number(form.sphere),
-        cylinder: Number(form.cylindre),
-        addition: form.categorie === "PROGRESSIF" ? Number(form.addition) : null,
+        cylinder: form.cylindre.trim() === "" ? 0 : Number(form.cylindre),
+        axis: form.axis?.trim() === "" ? null : Number(form.axis),
+        addition:
+          form.categorie === "PROGRESSIF" ? Number(form.addition) : null,
         side_of_eye: form.cote_oeil,
         stock: form.quantite,
         treatmentIds: form.treatmentIds,
@@ -223,41 +269,46 @@ export default function InventoryPage() {
       toast.success("Verre ajouté au stock avec succès !");
       setIsModalOpen(false);
       return true;
-    } catch (e: any) {
-      if (isNetworkError(e)) {
-        toast.error("Erreur de connexion réseau. Impossible d'ajouter le verre.");
-      } else {
-      }
+    } catch (error: unknown) {
+      console.error("Erreur lors de l'ajout du verre :", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Impossible d'ajouter le verre.",
+      );
+
       return false;
     }
   };
 
-  const formatDiopter = (val: number) => (val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2));
+  const formatDiopter = (val: number) =>
+    val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2);
 
   const renderSideOfEye = (side: string) => {
     const s = side?.toUpperCase();
     if (s === "RIGHT") {
       return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap w-fit shrink-0">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap w-fit shrink-0">
           <span className="font-bold">OD</span>
           <span className="hidden md:inline text-[11px] text-blue-600 whitespace-nowrap">
-            · Droit
+            Droit
           </span>
         </span>
       );
     }
     if (s === "LEFT") {
       return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap w-fit shrink-0">
-          <span className="font-bold">OG</span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap w-fit shrink-0">
+          <span className="font-bold">OG · </span>
           <span className="hidden md:inline text-[11px] text-purple-600 whitespace-nowrap">
-            · Gauche
+            Gauche
           </span>
         </span>
       );
     }
     return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200 whitespace-nowrap w-fit shrink-0">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200 whitespace-nowrap w-fit shrink-0">
         <span className="font-bold">Univ.</span>
         <span className="hidden md:inline text-[11px] text-gray-500 whitespace-nowrap">
           · Les deux
@@ -278,11 +329,11 @@ export default function InventoryPage() {
       render: (val: string[]) => {
         const ordered = orderTreatments(val);
         return ordered && ordered.length > 0 ? (
-            <span className="text-xs text-gray-800 font-medium whitespace-normal sm:whitespace-nowrap leading-tight">
+          <span className="text-xs text-gray-800 font-medium whitespace-normal sm:whitespace-nowrap leading-tight">
             {ordered.join(", ")}
           </span>
         ) : (
-            <span className="text-xs text-gray-400 italic">Aucun</span>
+          <span className="text-xs text-gray-400 italic">Aucun</span>
         );
       },
     },
@@ -294,7 +345,7 @@ export default function InventoryPage() {
       className: "whitespace-nowrap",
       headerClassName: "whitespace-nowrap",
       render: (val) => (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200/80">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200/80">
           <Eye className="size-3 text-primary shrink-0" />
           <span>{val}</span>
         </span>
@@ -312,7 +363,7 @@ export default function InventoryPage() {
     {
       key: "sphere",
       label: (
-          <span>
+        <span>
           Correction<span className="hidden sm:inline"> (SPH/CYL)</span>
         </span>
       ),
@@ -322,24 +373,24 @@ export default function InventoryPage() {
       className: "whitespace-nowrap",
       headerClassName: "whitespace-nowrap",
       render: (_val, item) => (
-          <div className="font-mono text-xs flex flex-col gap-0.5 sm:gap-1">
-            <div className="inline-flex items-center gap-1">
+        <div className="font-mono text-xs flex flex-col gap-0.5 sm:gap-1">
+          <div className="inline-flex items-center gap-1">
             <span className="text-[10px] font-bold text-gray-400 uppercase w-6 sm:w-7 tracking-wide">
               SPH
             </span>
-              <span className="font-semibold text-gray-900 bg-gray-100 px-1.5 py-0.5 rounded text-[11px] sm:text-xs">
+            <span className="font-semibold text-gray-900 bg-gray-100 px-1.5 py-0.5 rounded text-[11px] sm:text-xs">
               {formatDiopter(item.sphere)}
             </span>
-            </div>
-            <div className="inline-flex items-center gap-1">
+          </div>
+          <div className="inline-flex items-center gap-1">
             <span className="text-[10px] font-bold text-gray-400 uppercase w-6 sm:w-7 tracking-wide">
               CYL
             </span>
-              <span className="font-medium text-gray-700 bg-gray-50 border border-gray-200/80 px-1.5 py-0.5 rounded text-[11px] sm:text-xs">
+            <span className="font-medium text-gray-700 bg-gray-50 border border-gray-200/80 px-1.5 py-0.5 rounded text-[11px] sm:text-xs">
               {formatDiopter(item.cylinder)}
             </span>
-            </div>
           </div>
+        </div>
       ),
     },
     {
@@ -351,10 +402,14 @@ export default function InventoryPage() {
       className: "whitespace-nowrap",
       headerClassName: "whitespace-nowrap",
       render: (val) => (
-          <div className="flex items-baseline gap-1">
-            <span className="text-sm sm:text-base font-bold font-mono text-gray-950">{val}</span>
-            <span className="text-[11px] sm:text-xs text-gray-500 font-normal">pcs</span>
-          </div>
+        <div className="flex items-baseline gap-1">
+          <span className="text-sm sm:text-base font-bold font-mono text-gray-950">
+            {val}
+          </span>
+          <span className="text-[11px] sm:text-xs text-gray-500 font-normal">
+            pcs
+          </span>
+        </div>
       ),
     },
     {
@@ -366,23 +421,23 @@ export default function InventoryPage() {
       className: "whitespace-nowrap",
       headerClassName: "whitespace-nowrap",
       render: (val) => (
-          <>
-            {val === "ok" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap w-fit">
+        <>
+          {val === "ok" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap w-fit">
               <CheckCircle2 className="size-3.5" /> En stock
             </span>
-            )}
-            {val === "low" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap w-fit">
+          )}
+          {val === "low" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap w-fit">
               <AlertTriangle className="size-3.5" /> Faible
             </span>
-            )}
-            {val === "out" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap w-fit">
+          )}
+          {val === "out" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap w-fit">
               <XCircle className="size-3.5" /> Rupture
             </span>
-            )}
-          </>
+          )}
+        </>
       ),
     },
     {
@@ -393,256 +448,263 @@ export default function InventoryPage() {
       headerClassName: "text-right w-10",
       className: "text-right whitespace-nowrap",
       render: () => (
-          <div className="inline-flex items-center justify-center size-7 rounded-md text-gray-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
-            <ChevronRight className="size-4" />
-          </div>
+        <div className="inline-flex items-center justify-center size-7 rounded-md text-gray-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+          <ChevronRight className="size-4" />
+        </div>
       ),
     },
   ];
 
   return (
-      <>
-        <Toaster position="top-center" />
-        <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
-          <BackButton to={`/store/${organizationId}`} />
-          {!error ? (
-              <div className="space-y-6">
-                {/* En-tête */}
-                <div className="space-y-5">
-                  <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <h1 className="text-2xl font-semibold text-gray-900">
-                        Vue d’ensemble du stock
-                      </h1>
-                      <p className="mt-1 text-sm text-gray-500">
-                        Inventaire des verres unifocaux et progressifs.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {validOrgId && (
-                          <Link
-                              to={`/${validOrgId}/movement`}
-                              className="inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
-                          >
-                            Mouvements
-                          </Link>
-                      )}
-                      <button
-                          type="button"
-                          onClick={() => setIsModalOpen(true)}
-                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-                      >
-                        <Plus className="size-4" />
-                        <span>Ajouter un produit</span>
-                      </button>
-                    </div>
-                  </header>
-                  <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
-                    <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-                      <div className="flex w-full flex-col gap-1 lg:flex-1">
-                        <div className="flex items-center gap-2 w-full">
-                          <div className="relative w-full">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Recherche par Sphère(cylindre)"
-                                value={search}
-                                onChange={(e) => {
-                                  setSearch(e.target.value);
-                                  setDisplayLimit(50);
-                                }}
-                                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
-                            />
-                          </div>
-                          <button
-                              type="button"
-                              aria-label="Afficher les filtres"
-                              aria-expanded={isFilterVisible}
-                              aria-controls="inventory-filters"
-                              onClick={() => setIsFilterVisible((visible) => !visible)}
-                              className={`lg:hidden flex items-center justify-center gap-2 shrink-0 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                                  isFilterVisible ||
-                                  selectedSubCategory !== "Tous" ||
-                                  selectedStockStatus !== "Tous" ||
-                                  selectedTreatments !== "Tous"
-                                      ? "bg-primary/10 border-primary/30 text-primary"
-                                      : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
-                              }`}
-                          >
-                            <ListFilter className="size-4" />
-                            <span>Filtres</span>
-                          </button>
-                          <button
-                              type="button"
-                              onClick={resetFilters}
-                              disabled={!hasActiveFilters}
-                              aria-hidden={!hasActiveFilters}
-                              title="Réinitialiser les filtres"
-                              className={`lg:hidden shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
-                                  hasActiveFilters ? "visible opacity-100" : "invisible opacity-0"
-                              }`}
-                          >
-                            <RotateCcw />
-                          </button>
-                        </div>
-                        {hasIncompleteSearch && (
-                            <p className="pl-1 text-[11px] text-gray-500">
-                              Saisissez une sphère complète (ex. 0.00 ou plan), éventuellement suivie du
-                              cylindre entre parenthèses.
-                            </p>
-                        )}
-                      </div>
-
-                      <div
-                          id="inventory-filters"
-                          className={`${isFilterVisible ? "flex" : "hidden"} lg:flex flex-col sm:flex-row justify-center lg:justify-end items-center gap-3 lg:flex-1`}
-                      >
-                        <select
-                            aria-label="Filtrer par type de verre"
-                            name="lens_category"
-                            value={selectedSubCategory}
-                            onChange={(e) => handleCategoryChange(e.target.value)}
-                            className="w-full cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:w-auto"
-                        >
-                          <option value="Tous">Tous les types de verre</option>
-                          <option value="UNIFOCAUX">UNIFOCAUX</option>
-                          <option value="PROGRESSIF">PROGRESSIF</option>
-                        </select>
-
-                        <select
-                            aria-label="Filtrer par état du stock"
-                            name="stock_status"
-                            value={selectedStockStatus}
-                            onChange={(e) => handleStockStatusChange(e.target.value)}
-                            className="w-full sm:w-auto px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer outline-primary/45 bg-white text-gray-700 border border-gray-200"
-                        >
-                          <option value="Tous">Tous les états du stock</option>
-                          <option value="ok">En stock</option>
-                          <option value="low">Stock faible</option>
-                          <option value="out">Rupture de stock</option>
-                        </select>
-
-                        <select
-                            aria-label="Filtrer par traitement"
-                            name="treatments_available"
-                            value={selectedTreatments}
-                            onChange={(e) => handleTreatmentChange(e.target.value)}
-                            className="w-full sm:w-auto px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer outline-primary/45 bg-white text-gray-700 border border-gray-200"
-                        >
-                          <option value="Tous">Tous les traitements</option>
-                          {treatmentCombination
-                              .find(
-                                  (item) => item.LensType.toLowerCase() === selectedSubCategory.toLowerCase(),
-                              )
-                              ?.treatments.map((treatment) => (
-                                  <option value={treatment} key={treatment}>
-                                    {treatment}
-                                  </option>
-                              ))}
-                        </select>
-                        <button
-                            type="button"
-                            onClick={resetFilters}
-                            disabled={!hasActiveFilters}
-                            aria-hidden={!hasActiveFilters}
-                            title="Réinitialiser les filtres"
-                            className={`hidden lg:inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
-                                hasActiveFilters ? "visible opacity-100" : "invisible opacity-0"
-                            }`}
-                        >
-                          <RotateCcw size={15} color="#949494" />
-                        </button>
-                      </div>
-                    </div>
-                  </section>
+    <>
+      <aside></aside>
+      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
+        <BackButton to={`/store/${organizationId}`} />
+        {!error ? (
+          <div className="space-y-6">
+            {/* En-tête */}
+            <div className="space-y-5">
+              <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h1 className="text-2xl font-semibold text-gray-900">
+                    Vue d’ensemble du stock
+                  </h1>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Inventaire des verres unifocaux et progressifs.
+                  </p>
                 </div>
 
-                {/* Tableau de l’inventaire */}
-                {isLoading ? (
-                    <div className="w-full h-full flex items-center justify-center flex-1">
-                      <TableSkeleton />
-                    </div>
-                ) : (
-                    <DataTable
-                        headers={lensHeaders}
-                        data={visibleProducts}
-                        rowKey="id"
-                        totalFilteredCount={filteredProducts.length}
-                        isLoading={isLoading}
-                        selectedRowKey={selectedLens?.id ?? null}
-                        onRowClick={(lens) => setSelectedLens(lens)}
-                        onLoadMore={() => setDisplayLimit((prev) => prev + 50)}
-                        isInventoryEmpty={products.length === 0}
-                        emptyState={
-                          products.length === 0 ? (
-                              <div className="w-full bg-white rounded-xl border border-gray-200 p-12 flex flex-col items-center justify-center text-center">
-                                <div className="size-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
-                                  <Warehouse className="size-6" />
-                                </div>
-                                <h3 className="text-sm font-semibold text-gray-900 mb-1">
-                                  Votre stock est vide
-                                </h3>
-                                <p className="text-xs text-gray-500 max-w-md">
-                                  Ajoutez vos premiers articles pour commencer.
-                                </p>
-                              </div>
-                          ) : undefined
-                        }
-                        emptyMessage={
-                          <div className="flex flex-col items-center justify-center gap-2 text-gray-500">
-                            <div className="size-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
-                              <Eye className="size-5" />
-                            </div>
-                            <p className="text-sm font-medium text-gray-700">
-                              Aucun verre ne correspond à votre recherche
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              Modifiez votre filtre SPH/CYL ou sélectionnez une autre catégorie.
-                            </p>
-                          </div>
-                        }
-                    />
-                )}
-
-                <LensDetailsDrawer
-                    lens={selectedLens}
-                    onClose={() => setSelectedLens(null)}
-                    onUpdateQuantity={handleUpdateQuantity}
-                />
-
-                {/* Add Lens Modal */}
-                <AddLensModal
-                    isOpen={isModalOpen}
-                    onClose={() => setIsModalOpen(false)}
-                    onSubmit={handleAddLens}
-                    treatments={treatments}
-                />
-              </div>
-          ) : (
-              <div className="flex min-h-[50vh] w-full flex-col items-center justify-center text-center">
-                <div className="w-full rounded-xl border border-gray-200 bg-white p-8">
-                  <div className="mb-4 rounded-full bg-red-50 p-3 text-red-600">
-                    <AlertTriangle className="size-8" />
-                  </div>
-                  <h2 className="mb-1 text-lg font-bold text-gray-900">
-                    Erreur lors du chargement des verres
-                  </h2>
-                  <p className="mx-auto mb-6 max-w-md text-sm text-gray-600">
-                    {error?.message ||
-                        "Impossible de récupérer les données du stock. Veuillez vérifier votre connexion internet et réessayer."}
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                      onClick={() => reload()}
-                      className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary/90"
+                    type="button"
+                    onClick={() => setIsModalOpen(true)}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
                   >
-                    <RefreshCw className="size-4" />
-                    <span>Réessayer</span>
+                    <Plus className="size-4" />
+                    <span>Ajouter un produit</span>
                   </button>
                 </div>
+              </header>
+              <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+                <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                  <div className="flex w-full flex-col gap-1 lg:flex-1">
+                    <div className="flex items-center gap-2 w-full">
+                      <div className="relative w-full">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
+                        <input
+                          type="text"
+                          placeholder="Recherche par Sphère(cylindre)"
+                          value={search}
+                          onChange={(e) => {
+                            setSearch(e.target.value);
+                            setDisplayLimit(50);
+                          }}
+                          className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Afficher les filtres"
+                        aria-expanded={isFilterVisible}
+                        aria-controls="inventory-filters"
+                        onClick={() =>
+                          setIsFilterVisible((visible) => !visible)
+                        }
+                        className={`lg:hidden flex items-center justify-center gap-2 shrink-0 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                          isFilterVisible ||
+                          selectedSubCategory !== "Tous" ||
+                          selectedStockStatus !== "Tous" ||
+                          selectedTreatments !== "Tous"
+                            ? "bg-primary/10 border-primary/30 text-primary"
+                            : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <ListFilter className="size-4" />
+                        <span>Filtres</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        disabled={!hasActiveFilters}
+                        aria-hidden={!hasActiveFilters}
+                        title="Réinitialiser les filtres"
+                        className={`lg:hidden shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
+                          hasActiveFilters
+                            ? "visible opacity-100"
+                            : "invisible opacity-0"
+                        }`}
+                      >
+                        <RotateCcw />
+                      </button>
+                    </div>
+                    {hasIncompleteSearch && (
+                      <p className="pl-1 text-[11px] text-gray-500">
+                        Saisissez une sphère complète (ex. 0.00 ou plan),
+                        éventuellement suivie du cylindre entre parenthèses.
+                      </p>
+                    )}
+                  </div>
+
+                  <div
+                    id="inventory-filters"
+                    className={`${isFilterVisible ? "flex" : "hidden"} lg:flex flex-col sm:flex-row justify-center lg:justify-end items-center gap-3 lg:flex-1`}
+                  >
+                    <select
+                      aria-label="Filtrer par type de verre"
+                      name="lens_category"
+                      value={selectedSubCategory}
+                      onChange={(e) => handleCategoryChange(e.target.value)}
+                      className="w-full cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:w-auto"
+                    >
+                      <option value="Tous">Tous les types de verre</option>
+                      <option value="UNIFOCAUX">UNIFOCAUX</option>
+                      <option value="PROGRESSIF">PROGRESSIF</option>
+                    </select>
+
+                    <select
+                      aria-label="Filtrer par état du stock"
+                      name="stock_status"
+                      value={selectedStockStatus}
+                      onChange={(e) => handleStockStatusChange(e.target.value)}
+                      className="w-full sm:w-auto px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer outline-primary/45 bg-white text-gray-700 border border-gray-200"
+                    >
+                      <option value="Tous">Tous les états du stock</option>
+                      <option value="ok">En stock</option>
+                      <option value="low">Stock faible</option>
+                      <option value="out">Rupture de stock</option>
+                    </select>
+
+                    <select
+                      aria-label="Filtrer par traitement"
+                      name="treatments_available"
+                      value={selectedTreatments}
+                      onChange={(e) => handleTreatmentChange(e.target.value)}
+                      className="w-full sm:w-auto px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer outline-primary/45 bg-white text-gray-700 border border-gray-200"
+                    >
+                      <option value="Tous">Tous les traitements</option>
+                      {treatmentCombination
+                        .find(
+                          (item) =>
+                            item.LensType.toLowerCase() ===
+                            selectedSubCategory.toLowerCase(),
+                        )
+                        ?.treatments.map((treatment) => (
+                          <option value={treatment} key={treatment}>
+                            {treatment}
+                          </option>
+                        ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      disabled={!hasActiveFilters}
+                      aria-hidden={!hasActiveFilters}
+                      title="Réinitialiser les filtres"
+                      className={`hidden lg:inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
+                        hasActiveFilters
+                          ? "visible opacity-100"
+                          : "invisible opacity-0"
+                      }`}
+                    >
+                      <RotateCcw size={15} color="#949494" />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Tableau de l’inventaire */}
+            {isLoading ? (
+              <div className="w-full h-full flex items-center justify-center flex-1">
+                <TableSkeleton />
               </div>
-          )}
-        </main>
-      </>
+            ) : (
+              <DataTable
+                headers={lensHeaders}
+                data={visibleProducts}
+                rowKey="id"
+                totalFilteredCount={filteredProducts.length}
+                isLoading={isLoading}
+                selectedRowKey={selectedLens?.id ?? null}
+                onRowClick={(lens) => setSelectedLens(lens)}
+                onLoadMore={() => setDisplayLimit((prev) => prev + 50)}
+                isInventoryEmpty={products.length === 0}
+                emptyState={
+                  products.length === 0 ? (
+                    <div className="w-full bg-white rounded-xl border border-gray-200 p-12 text-center flex-1">
+                      <div
+                        className={
+                          "flex flex-col items-center justify-center text-center"
+                        }
+                      >
+                        <div className="size-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
+                          <Warehouse className="size-6" />
+                        </div>
+                        <h3 className="text-sm font-semibold text-gray-900 mb-1">
+                          Votre stock est vide
+                        </h3>
+                        <p className="text-xs text-gray-500 max-w-md">
+                          Ajoutez vos premiers articles pour commencer.
+                        </p>
+                      </div>
+                    </div>
+                  ) : undefined
+                }
+                emptyMessage={
+                  <div className="flex flex-col items-center justify-center gap-2 text-gray-500">
+                    <div className="size-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+                      <Eye className="size-5" />
+                    </div>
+                    <p className="text-sm font-medium text-gray-700">
+                      Aucun verre ne correspond à votre recherche
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      Modifiez votre filtre SPH/CYL ou sélectionnez une autre
+                      catégorie.
+                    </p>
+                  </div>
+                }
+              />
+            )}
+
+            <LensDetailsDrawer
+              lens={selectedLens}
+              onClose={() => setSelectedLens(null)}
+              onUpdateQuantity={handleUpdateQuantity}
+            />
+
+            {/* Add Lens Modal */}
+            <AddLensModal
+              isOpen={isModalOpen}
+              onClose={() => setIsModalOpen(false)}
+              onSubmit={handleAddLens}
+              // treatments={treatments}
+            />
+          </div>
+        ) : (
+          <div className="flex min-h-[50vh] w-full flex-col items-center justify-center text-center">
+            <div className="w-full rounded-xl border border-gray-200 bg-white p-8">
+              <div className="mb-4 rounded-full bg-red-50 p-3 text-red-600">
+                <AlertTriangle className="size-8" />
+              </div>
+              <h2 className="mb-1 text-lg font-bold text-gray-900">
+                Erreur lors du chargement des verres
+              </h2>
+              <p className="mx-auto mb-6 max-w-md text-sm text-gray-600">
+                {error?.message ||
+                  "Impossible de récupérer les données du stock. Veuillez vérifier votre connexion internet et réessayer."}
+              </p>
+              <button
+                onClick={() => reload()}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary/90"
+              >
+                <RefreshCw className="size-4" />
+                <span>Réessayer</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+    </>
   );
 }

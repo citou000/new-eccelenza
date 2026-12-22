@@ -3,7 +3,10 @@ type LoadingSpinnerProps = {
   className?: string;
 };
 
-export default function LoadingSpinner({ size = 8, className = "" }: LoadingSpinnerProps) {
+export default function LoadingSpinner({
+  size = 4,
+  className = "",
+}: LoadingSpinnerProps) {
   const pixelSize = size * 4;
   return (
     <div className={`flex justify-center items-center ${className}`}>

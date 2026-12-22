@@ -12,7 +12,7 @@ import {
   AlertTriangle,
   User,
 } from "lucide-react";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import { supabase } from "@/utils/supabase";
 import { fetchStockMovements, createMovementAndUpdateStock } from "@/services/movement.service";
 import { fetchLenses } from "@/services/products.services";
@@ -21,6 +21,7 @@ import type { LensData } from "@/types/lens.types";
 import AddMovementModal, { type MovementSubmissionData } from "@/components/AddMovementModal";
 import TableSkeleton from "@/components/TableSkeleton";
 import { isNetworkError } from "@/utils/authErrors";
+import BackButton from "@/components/BackButton.tsx";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -182,8 +183,8 @@ export default function MovementPage() {
 
   return (
     <>
-      <Toaster position="top-center" />
-      <div className="mx-auto flex min-h-screen w-full min-w-0 flex-col gap-6 bg-gray-50 px-4 py-4 text-gray-900 sm:px-6 sm:py-6 lg:w-[70%] lg:px-0 lg:py-8">
+      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
+        <BackButton to={`/store/${organizationId}/inventory`} />
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -198,7 +199,7 @@ export default function MovementPage() {
           <div className="flex flex-wrap items-center gap-2">
             {organizationId && (
               <Link
-                to={`/${organizationId}/inventory`}
+                to={`/store/${organizationId}/inventory`}
                 className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:px-4 sm:text-sm"
               >
                 Retour au stock
@@ -484,7 +485,7 @@ export default function MovementPage() {
           products={lenses}
           defaultMovementType="ADJUSTMENT"
         />
-      </div>
+      </main>
     </>
   );
 }

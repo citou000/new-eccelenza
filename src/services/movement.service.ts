@@ -1,5 +1,5 @@
 import { supabase } from "@/utils/supabase";
-import type { ManualMovementType, StockMovementItem } from "@/types/movement.types";
+import type { ManualMovementType, StockMovementItem, MovementType } from "@/types/movement.types";
 import type { Tables } from "@/types/database.types";
 
 type MovementRow = Tables<"stock_movements">;
@@ -46,7 +46,7 @@ export async function fetchStockMovements(storeId: string): Promise<StockMovemen
       store_id: row.store_id,
       lens_product_id: row.lens_product_id,
       created_by: row.created_by,
-      movement_type: row.movement_type,
+      movement_type: row.movement_type as MovementType,
       quantity:
         row.movement_type === "BACKORDER" ? row.requested_quantity : Math.abs(row.quantity_change),
       quantity_change: row.quantity_change,

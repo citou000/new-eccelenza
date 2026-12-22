@@ -22,9 +22,14 @@ import WorkspaceRoleRoute from "@/components/WorkspaceRoleRoute";
 
 import { AuthProvider } from "@/context/AuthProvider";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { ProtectedRoute, JoinTeamRoute, PublicRoute } from "./components/ProtectedRoute";
+import {
+  ProtectedRoute,
+  JoinTeamRoute,
+  PublicRoute,
+} from "./components/ProtectedRoute";
 import StoreList from "@/pages/StoreList.tsx";
-import {Toaster} from "sonner";
+import { Toaster } from "sonner";
+import InventoryLayout from "@/layouts/InventoryLayout.tsx";
 
 function App() {
   return (
@@ -48,31 +53,51 @@ function App() {
                 <Route path="/join-team" element={<JoinTeamPage />} />
               </Route>
             </Route>
-            <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
+            <Route
+              path="/accept-invitation"
+              element={<AcceptInvitationPage />}
+            />
 
             {/* 3. Routes Protégées avec l'ID du magasin ou du client dans l'URL */}
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<HomeRedirect />} />
               <Route element={<TopBarLayout />}>
-                <Route path="/store" element={<StoreList/>} />
+                <Route path="/store" element={<StoreList />} />
                 <Route path="/settings" element={<SettingPage />} />
               </Route>
 
-              <Route path="/store/:id" element={<DashboardLayout />}>
-                <Route index element={<StoreWorkspacePage />} />
-                <Route path="settings" element={<SettingPage showStoreSettings />} />
-                <Route element={<WorkspaceRoleRoute permission="manage_team" />}>
-                  <Route path="team" element={<StoreTeamPage />} />
+              <Route path="/store/:id">
+                <Route element={<DashboardLayout />}>
+                  <Route index element={<StoreWorkspacePage />} />
+                  <Route
+                    path="settings"
+                    element={<SettingPage showStoreSettings />}
+                  />
+                  <Route
+                    element={<WorkspaceRoleRoute permission="manage_team" />}
+                  >
+                    <Route path="team" element={<StoreTeamPage />} />
+                  </Route>
+                  <Route
+                    element={<WorkspaceRoleRoute permission="manage_clients" />}
+                  >
+                    <Route path="clients" element={<ClientManagementPage />} />
+                  </Route>
                 </Route>
-                <Route element={<WorkspaceRoleRoute permission="manage_clients" />}>
-                  <Route path="clients" element={<ClientManagementPage />} />
+                <Route element={<InventoryLayout />}>
+                  <Route
+                    element={<WorkspaceRoleRoute permission="manage_stock" />}
+                  >
+                    <Route path={"inventory"} element={<InventoryPage />} />
+                    <Route path={"movement"} element={<MovementPage />} />
+                  </Route>
                 </Route>
-                <Route element={<WorkspaceRoleRoute permission="manage_stock" />}>
-                  <Route path="inventory" element={<InventoryPage />} />
-                  <Route path="movement" element={<MovementPage />} />
-                </Route>
-                <Route element={<WorkspaceRoleRoute permission="manage_orders" />}>
-                  <Route path="order" element={<OrderPage />} />
+                <Route element={<DashboardLayout />}>
+                  <Route
+                    element={<WorkspaceRoleRoute permission="manage_orders" />}
+                  >
+                    <Route path="order" element={<OrderPage />} />
+                  </Route>
                 </Route>
               </Route>
             </Route>

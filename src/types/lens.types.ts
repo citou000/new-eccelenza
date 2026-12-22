@@ -1,4 +1,9 @@
-export type LensCategory = "UNIFOCAUX" | "PROGRESSIF" | "BIFOCAUX" | "EYEZEN" | "MYOPIX";
+export type LensCategory =
+  | "UNIFOCAUX"
+  | "PROGRESSIF"
+  | "BIFOCAUX"
+  | "EYEZEN"
+  | "MYOPIX";
 export type SideOfEye = "UNIVERSAL" | "LEFT" | "RIGHT";
 export type StockStatus = "ok" | "low" | "out";
 
@@ -24,6 +29,7 @@ export interface LensSubmission {
   refractionIndex: number;
   sphere: number;
   cylinder: number;
+  axis: number | null;
   addition: number | null;
   side_of_eye: SideOfEye;
   stock: number;

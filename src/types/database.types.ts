@@ -708,6 +708,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_store: { Args: { p_name: string }; Returns: string };
       create_store_invitation: {
         Args: {
           p_expires_at: string;
@@ -718,6 +719,7 @@ export type Database = {
         };
         Returns: string;
       };
+      debug_auth_context: { Args: Record<PropertyKey, never>; Returns: Json };
       expire_store_invitations: { Args: { p_store_id: string }; Returns: number };
       place_client_order: {
         Args: {

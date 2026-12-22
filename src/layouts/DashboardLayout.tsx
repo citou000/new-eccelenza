@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, Outlet, useLocation, useParams } from "react-router";
+import { Link, Navigate, Outlet, useParams } from "react-router";
 import AppHeader from "@/components/AppHeader";
-import NavigationBar from "@/components/NavigationBar";
+// import NavigationBar from "@/components/NavigationBar";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { resolveWorkspaceAccess } from "@/services/store.service";
 import { useAuth } from "@/hooks/useAuth";
@@ -66,7 +66,7 @@ function UnavailableWorkspaceScreen() {
 
 export default function DashboardLayout() {
   const { id: workspaceId } = useParams<{ id: string }>();
-  const location = useLocation();
+  // const location = useLocation();
   const { user } = useAuth();
   const [state, setState] = useState<AccessState>({
     workspaceId: undefined,
@@ -182,14 +182,14 @@ export default function DashboardLayout() {
 
   const { access } = current;
   const workspaceKey = access.kind === "store" ? access.store.id : access.client.id;
-  const isStoreWorkspace = access.kind === "store";
-  const isClientsPage = isStoreWorkspace && location.pathname === `/${workspaceKey}/clients`;
+  // const isStoreWorkspace = access.kind === "store";
+  // const isClientsPage = isStoreWorkspace && location.pathname === `/${workspaceKey}/clients`;
 
   return (
     <WorkspaceContext.Provider value={{ access, updateWorkspaceName }}>
       <div className="flex min-h-screen w-full flex-col bg-gray-50">
         <AppHeader />
-        {(!isStoreWorkspace || isClientsPage) && <NavigationBar />}
+        {/*{(!isStoreWorkspace || isClientsPage) && <NavigationBar />}*/}
         <main className="min-w-0 flex-1 bg-gray-50">
           <Outlet key={workspaceKey} />
         </main>

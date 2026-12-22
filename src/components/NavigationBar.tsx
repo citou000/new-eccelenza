@@ -48,7 +48,7 @@ export default function NavigationBar() {
                   {isLast || !item.to ? (
                     <span
                       aria-current={isLast ? "page" : undefined}
-                      className={`max-w-[11rem] truncate sm:max-w-[18rem] ${
+                      className={`max-w-44 truncate sm:max-w-[18rem] ${
                         isLast ? "font-medium text-gray-900" : "text-gray-500"
                       }`}
                     >
@@ -57,7 +57,7 @@ export default function NavigationBar() {
                   ) : (
                     <Link
                       to={item.to}
-                      className="max-w-[11rem] truncate text-gray-600 transition-colors hover:text-gray-900 hover:underline sm:max-w-[18rem]"
+                      className="max-w-44 truncate text-gray-600 transition-colors hover:text-gray-900 hover:underline sm:max-w-[18rem]"
                     >
                       {item.label}
                     </Link>
