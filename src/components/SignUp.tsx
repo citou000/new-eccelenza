@@ -1,4 +1,4 @@
-import { Mail, Lock, Eye, EyeOff, User, Building2, CheckCircle2, ArrowRight } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, User, CheckCircle2, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { supabase } from "@/utils/supabase";
@@ -39,10 +39,6 @@ export default function SignUp() {
       toast.error("Veuillez renseigner votre nom complet.");
       return;
     }
-    if (!invitationId && !formData.companyName.trim()) {
-      toast.error("Veuillez renseigner le nom de votre magasin.");
-      return;
-    }
     if (!formData.email.includes("@")) {
       toast.error("L'adresse email n'est pas valide.");
       return;
@@ -72,7 +68,6 @@ export default function SignUp() {
             : {
                 full_name: formData.fullName,
                 signup_kind: "store",
-                store_name: formData.companyName.trim(),
               },
           ...(invitationRedirectTo ? { emailRedirectTo: invitationRedirectTo } : {}),
         },
@@ -197,28 +192,6 @@ export default function SignUp() {
                   : "Créez votre compte et l'espace de votre magasin"}
               </p>
             </div>
-
-            {!invitationId && (
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                  Nom du magasin
-                </label>
-                <div className="relative w-full">
-                  <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
-                  <input
-                    type="text"
-                    name="companyName"
-                    value={formData.companyName}
-                    onChange={handleChange}
-                    placeholder="Optique Excellence"
-                    required
-                    maxLength={160}
-                    disabled={isLoading}
-                    className="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-primary/50 focus:bg-white transition-colors"
-                  />
-                </div>
-              </div>
-            )}
 
             {/* Nom complet */}
             <div>

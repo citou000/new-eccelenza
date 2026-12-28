@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {useNavigate} from "react-router";
+import { useNavigate } from "react-router";
 import { toast, Toaster } from "sonner";
 import { Copy, KeyRound, Plus, Users } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -234,7 +234,7 @@ export default function ClientManagementPage() {
     <>
       <Toaster position="top-center" />
       <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
-        <BackButton to={`/store/${storeId}`}/>
+        <BackButton to={`/store/${storeId}`} />
         <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold">Clients du magasin</h1>

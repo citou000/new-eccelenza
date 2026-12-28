@@ -8,9 +8,9 @@ import {
 } from "../src/utils/tableSorting.ts";
 import { getStockStatusSortValue, orderTreatments, parseLensSearch } from "../src/utils/stock.ts";
 
-describe("DataTable Sorting and Verification Suite", () => {
+void describe("DataTable Sorting and Verification Suite", () => {
   // Scenario 1: Initial rendering preserves the original data order
-  it("Scenario 1: preserves original data order when unsorted", () => {
+  void it("Scenario 1: preserves original data order when unsorted", () => {
     const rawData = [
       { id: 1, name: "Charlie" },
       { id: 2, name: "Alice" },
@@ -25,7 +25,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 2: Non-sortable columns cannot trigger sorting
-  it("Scenario 2: non-sortable columns do not trigger sorting", () => {
+  void it("Scenario 2: non-sortable columns do not trigger sorting", () => {
     const col: ColumnSortConfig = {
       key: "name",
       sortable: false,
@@ -35,7 +35,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 3: Sortable columns cycle through ascending, descending, and unsorted
-  it("Scenario 3: cycles through ascending -> descending -> unsorted", () => {
+  void it("Scenario 3: cycles through ascending -> descending -> unsorted", () => {
     let dir = null;
     dir = getNextSortDirection(dir);
     assert.equal(dir, "asc", "First click should be ascending");
@@ -48,7 +48,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 4: Clicking a different column replaces previous sort with ascending
-  it("Scenario 4: clicking a different column replaces previous sort with ascending", () => {
+  void it("Scenario 4: clicking a different column replaces previous sort with ascending", () => {
     // If column A was sorted descending
     const prevKey = "price";
     const newKey = "name";
@@ -67,7 +67,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 5: Numbers are sorted numerically
-  it("Scenario 5: numbers are sorted numerically (not alphabetically)", () => {
+  void it("Scenario 5: numbers are sorted numerically (not alphabetically)", () => {
     const data = [
       { id: 1, val: 10 },
       { id: 2, val: 2 },
@@ -91,7 +91,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 6: Strings are sorted alphabetically
-  it("Scenario 6: strings are sorted alphabetically", () => {
+  void it("Scenario 6: strings are sorted alphabetically", () => {
     const data = [
       { id: 1, name: "banana" },
       { id: 2, name: "Apple" },
@@ -114,7 +114,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 7: Dates are sorted chronologically
-  it("Scenario 7: dates (ISO strings and Date objects) are sorted chronologically", () => {
+  void it("Scenario 7: dates (ISO strings and Date objects) are sorted chronologically", () => {
     const data = [
       { id: 1, date: "2026-05-10" },
       { id: 2, date: "2024-01-01" },
@@ -137,7 +137,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 8: Empty values always remain at the bottom
-  it("Scenario 8: empty values (null, undefined, '') always remain at the bottom", () => {
+  void it("Scenario 8: empty values (null, undefined, '') always remain at the bottom", () => {
     const data = [
       { id: 1, score: null },
       { id: 2, score: 50 },
@@ -170,7 +170,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 9: Nested property paths work correctly
-  it("Scenario 9: nested property paths (e.g. 'user.profile.age') resolve and sort correctly", () => {
+  void it("Scenario 9: nested property paths (e.g. 'user.profile.age') resolve and sort correctly", () => {
     const data = [
       { id: 1, user: { profile: { age: 30 } } },
       { id: 2, user: { profile: { age: 20 } } },
@@ -193,7 +193,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 10: Custom render functions do not interfere with sorting
-  it("Scenario 10: custom render functions do not interfere with raw value sorting", () => {
+  void it("Scenario 10: custom render functions do not interfere with raw value sorting", () => {
     const data = [
       { id: 1, price: 100 },
       { id: 2, price: 20 },
@@ -209,7 +209,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 11: Custom sortValue functions are respected
-  it("Scenario 11: custom sortValue functions are respected", () => {
+  void it("Scenario 11: custom sortValue functions are respected", () => {
     const data = [
       { id: 1, lens: { sphere: -2.5, cyl: 0.5 } },
       { id: 2, lens: { sphere: 1.0, cyl: 0.0 } },
@@ -236,7 +236,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 12: The original dataset is never mutated
-  it("Scenario 12: original dataset is never mutated", () => {
+  void it("Scenario 12: original dataset is never mutated", () => {
     const original = Object.freeze([
       Object.freeze({ id: 1, val: 50 }),
       Object.freeze({ id: 2, val: 10 }),
@@ -250,7 +250,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 13: Updated data preserves the active sorting configuration
-  it("Scenario 13: updated dataset automatically preserves active sorting configuration", () => {
+  void it("Scenario 13: updated dataset automatically preserves active sorting configuration", () => {
     const col: ColumnSortConfig = { key: "val", type: "number" };
     const direction = "asc";
 
@@ -275,7 +275,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 14: Keyboard accessibility & ARIA attributes
-  it("Scenario 14: ARIA attributes and keyboard accessibility conventions", () => {
+  void it("Scenario 14: ARIA attributes and keyboard accessibility conventions", () => {
     // When sorted asc: aria-sort="ascending"
     // When sorted desc: aria-sort="descending"
     // When sortable but unsorted: aria-sort="none"
@@ -294,7 +294,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 15: Existing DataTable features continue working
-  it("Scenario 15: existing features (rowKey fallback, nested keys, stable order)", () => {
+  void it("Scenario 15: existing features (rowKey fallback, nested keys, stable order)", () => {
     // Stable sorting on equal values
     const equalData = [
       { id: "a", category: "Unifocal", index: 1 },
@@ -315,7 +315,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 16: stock statuses follow inventory priority in both sort directions
-  it("Scenario 16: sorts out-of-stock before low-stock items and reverses descending", () => {
+  void it("Scenario 16: sorts out-of-stock before low-stock items and reverses descending", () => {
     const data = [
       { id: 1, status: "ok" },
       { id: 2, status: "low" },
@@ -337,7 +337,7 @@ describe("DataTable Sorting and Verification Suite", () => {
   });
 
   // Scenario 17: orderTreatments reverses treatments with canonical optical priorities
-  it("Scenario 17: orderTreatments reverses treatments with canonical optical priorities", () => {
+  void it("Scenario 17: orderTreatments reverses treatments with canonical optical priorities", () => {
     // 1. Photogray before Blue cut
     const input1 = ["Blue cut", "Photogray"];
     assert.deepEqual(orderTreatments(input1), ["Photogray", "Blue cut"]);
@@ -374,7 +374,7 @@ describe("DataTable Sorting and Verification Suite", () => {
     assert.deepEqual(orderTreatments(null), []);
   });
 
-  it("Scenario 18: only parses complete sphere and plan search values", () => {
+  void it("Scenario 18: only parses complete sphere and plan search values", () => {
     assert.equal(parseLensSearch("p"), null);
     assert.equal(parseLensSearch("pla"), null);
     assert.deepEqual(parseLensSearch("plan"), { sphere: 0, cylinder: { kind: "any" } });

@@ -1,5 +1,5 @@
 import { supabase } from "@/utils/supabase";
-import type { Tables } from "@/types/database.types";
+import type { Database, Tables } from "@/types/database.types";
 import type { StoreWorkspaceAccess, WorkspaceItem } from "@/types/workspace";
 
 export type WorkspaceAccessResult =
@@ -118,12 +118,22 @@ export type StoreDetails = Pick<
   | "timezone"
 >;
 
+type GeneratedUpdateStoreDetailsArgs =
+  Database["public"]["Functions"]["update_store_details"]["Args"];
+
+type StoreDetailsArgs = {
+  [K in keyof StoreDetails as `p_${K}`]: StoreDetails[K];
+};
+
+type UpdateStoreDetailsArgs = Omit<GeneratedUpdateStoreDetailsArgs, keyof StoreDetailsArgs> &
+  StoreDetailsArgs;
+
 export async function updateStore(
   storeId: string,
   name: string,
   details: StoreDetails,
 ): Promise<void> {
-  const { error } = await supabase.rpc("update_store_details", {
+  const args: UpdateStoreDetailsArgs = {
     p_store_id: storeId,
     p_name: name.trim(),
     p_address: details.address,
@@ -134,6 +144,10 @@ export async function updateStore(
     p_contact_phone: details.contact_phone,
     p_currency_code: details.currency_code,
     p_timezone: details.timezone,
-  });
+  };
+  const { error } = await supabase.rpc(
+    "update_store_details",
+    args as GeneratedUpdateStoreDetailsArgs,
+  );
   if (error) throw error;
 }

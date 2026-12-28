@@ -2,12 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 
 import { fetchTreatments } from "@/services/products.services";
-import type {
-  EyeSide,
-  LensCategory,
-  SideOfEye,
-  Treatment,
-} from "@/types/lens.types";
+import type { EyeSide, LensCategory, SideOfEye, Treatment } from "@/types/lens.types";
 import LoadingSpinner from "./LoadingSpinner";
 import { REFRACTION_INDICES } from "@/types/custom.types";
 
@@ -62,16 +57,10 @@ const CATEGORY_LABELS: Record<LensCategory, string> = {
   MYOPIX: "Myopix",
 };
 
-export default function AddLensModal({
-  isOpen,
-  onClose,
-  onSubmit,
-}: AddLensModalProps) {
+export default function AddLensModal({ isOpen, onClose, onSubmit }: AddLensModalProps) {
   const [formData, setFormData] = useState(EMPTY_FORM);
 
-  const [availableTreatments, setAvailableTreatments] = useState<Treatment[]>(
-    [],
-  );
+  const [availableTreatments, setAvailableTreatments] = useState<Treatment[]>([]);
   const [selectedTreatments, setSelectedTreatments] = useState<number[]>([]);
 
   const [isLoadingTreatments, setIsLoadingTreatments] = useState(false);
@@ -81,8 +70,7 @@ export default function AddLensModal({
   const [treatmentLoadError, setTreatmentLoadError] = useState("");
 
   // L'axe est nécessaire uniquement si le cylindre est différent de zéro.
-  const hasCylinder =
-    formData.cylindre.trim() !== "" && Number(formData.cylindre) !== 0;
+  const hasCylinder = formData.cylindre.trim() !== "" && Number(formData.cylindre) !== 0;
 
   // Charge les traitements disponibles depuis la base de données.
   useEffect(() => {
@@ -103,9 +91,7 @@ export default function AddLensModal({
       } catch (error) {
         if (!cancelled) {
           console.error("Erreur de chargement des traitements :", error);
-          setTreatmentLoadError(
-            "Impossible de charger les traitements. Veuillez réessayer.",
-          );
+          setTreatmentLoadError("Impossible de charger les traitements. Veuillez réessayer.");
         }
       } finally {
         if (!cancelled) {
@@ -239,9 +225,7 @@ export default function AddLensModal({
     const refractionIndex = Number.parseFloat(formData.indice_de_refraction);
 
     if (!Number.isFinite(refractionIndex) || refractionIndex <= 0) {
-      setValidationError(
-        "Veuillez sélectionner un indice de réfraction valide.",
-      );
+      setValidationError("Veuillez sélectionner un indice de réfraction valide.");
       return false;
     }
 
@@ -267,9 +251,7 @@ export default function AddLensModal({
     // L'axe est obligatoire uniquement si le cylindre est différent de zéro.
     if (cylinder !== 0) {
       if (!axisValue) {
-        setValidationError(
-          "Veuillez renseigner l'axe lorsque le cylindre est différent de zéro.",
-        );
+        setValidationError("Veuillez renseigner l'axe lorsque le cylindre est différent de zéro.");
         return false;
       }
 
@@ -285,17 +267,13 @@ export default function AddLensModal({
       const addition = Number(additionValue);
 
       if (!additionValue || !Number.isFinite(addition) || addition <= 0) {
-        setValidationError(
-          "Une addition positive est obligatoire pour un verre progressif.",
-        );
+        setValidationError("Une addition positive est obligatoire pour un verre progressif.");
         return false;
       }
     }
 
     if (!Number.isInteger(formData.quantite) || formData.quantite < 0) {
-      setValidationError(
-        "La quantité doit être un nombre entier positif ou nul.",
-      );
+      setValidationError("La quantité doit être un nombre entier positif ou nul.");
       return false;
     }
 
@@ -324,8 +302,7 @@ export default function AddLensModal({
     setIsSubmitting(true);
 
     try {
-      const cylinder =
-        formData.cylindre.trim() === "" ? "0" : formData.cylindre;
+      const cylinder = formData.cylindre.trim() === "" ? "0" : formData.cylindre;
 
       const data: GlassFormData = {
         categorie: formData.categorie,
@@ -333,10 +310,7 @@ export default function AddLensModal({
         sphere: formatOpticalValue(formData.sphere),
         cylindre: formatOpticalValue(cylinder),
         axis: hasCylinder ? formData.axis?.trim() || null : null,
-        addition:
-          formData.categorie === "PROGRESSIF"
-            ? formatOpticalValue(formData.addition)
-            : "",
+        addition: formData.categorie === "PROGRESSIF" ? formatOpticalValue(formData.addition) : "",
         cote_oeil: formData.cote_oeil,
         quantite: formData.quantite,
         treatmentIds: selectedTreatments,
@@ -371,9 +345,7 @@ export default function AddLensModal({
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-5">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">
-              Ajouter un verre
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900">Ajouter un verre</h2>
             <p className="mt-1 text-sm text-gray-500">
               Renseignez les caractéristiques du verre à ajouter au stock.
             </p>
@@ -394,10 +366,7 @@ export default function AddLensModal({
           {/* Catégorie et côté */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="categorie"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="categorie" className="mb-2 block text-sm font-medium text-gray-700">
                 Catégorie
               </label>
 
@@ -408,21 +377,16 @@ export default function AddLensModal({
                 onChange={handleCategoryChange}
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-green-700 focus:ring-2 focus:ring-green-700/10"
               >
-                {(Object.keys(CATEGORY_LABELS) as LensCategory[]).map(
-                  (category) => (
-                    <option key={category} value={category}>
-                      {CATEGORY_LABELS[category]}
-                    </option>
-                  ),
-                )}
+                {(Object.keys(CATEGORY_LABELS) as LensCategory[]).map((category) => (
+                  <option key={category} value={category}>
+                    {CATEGORY_LABELS[category]}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
-              <label
-                htmlFor="cote_oeil"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="cote_oeil" className="mb-2 block text-sm font-medium text-gray-700">
                 Côté de l'œil
               </label>
 
@@ -474,16 +438,11 @@ export default function AddLensModal({
 
           {/* Valeurs optiques */}
           <section>
-            <h3 className="mb-3 text-sm font-semibold text-gray-900">
-              Paramètres optiques
-            </h3>
+            <h3 className="mb-3 text-sm font-semibold text-gray-900">Paramètres optiques</h3>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="sphere"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="sphere" className="mb-2 block text-sm font-medium text-gray-700">
                   Sphère (SPH)
                 </label>
 
@@ -501,10 +460,7 @@ export default function AddLensModal({
               </div>
 
               <div>
-                <label
-                  htmlFor="cylindre"
-                  className="mb-2 block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="cylindre" className="mb-2 block text-sm font-medium text-gray-700">
                   Cylindre (CYL)
                 </label>
 
@@ -522,14 +478,9 @@ export default function AddLensModal({
 
               {hasCylinder && (
                 <div>
-                  <label
-                    htmlFor="axis"
-                    className="mb-2 block text-sm font-medium text-gray-700"
-                  >
+                  <label htmlFor="axis" className="mb-2 block text-sm font-medium text-gray-700">
                     Axe (AX)
-                    <span className="ml-1 font-normal text-gray-400">
-                      Obligatoire
-                    </span>
+                    <span className="ml-1 font-normal text-gray-400">Obligatoire</span>
                   </label>
 
                   <input
@@ -550,10 +501,7 @@ export default function AddLensModal({
           {/* Addition progressive */}
           {formData.categorie === "PROGRESSIF" && (
             <section>
-              <label
-                htmlFor="addition"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="addition" className="mb-2 block text-sm font-medium text-gray-700">
                 Addition (ADD)
               </label>
 
@@ -575,12 +523,8 @@ export default function AddLensModal({
           <section>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-gray-900">
-                  Traitements
-                </h3>
-                <p className="mt-1 text-xs text-gray-500">
-                  Sélectionnez au moins un traitement.
-                </p>
+                <h3 className="text-sm font-semibold text-gray-900">Traitements</h3>
+                <p className="mt-1 text-xs text-gray-500">Sélectionnez au moins un traitement.</p>
               </div>
 
               <span className="whitespace-nowrap rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
@@ -603,9 +547,7 @@ export default function AddLensModal({
             ) : (
               <div className="flex flex-wrap gap-2">
                 {availableTreatments.map((treatment) => {
-                  const isSelected = selectedTreatments.includes(
-                    treatment.treatment_id,
-                  );
+                  const isSelected = selectedTreatments.includes(treatment.treatment_id);
 
                   return (
                     <button
@@ -629,10 +571,7 @@ export default function AddLensModal({
 
           {/* Quantité */}
           <section>
-            <label
-              htmlFor="quantite"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="quantite" className="mb-2 block text-sm font-medium text-gray-700">
               Quantité initiale en stock
             </label>
 

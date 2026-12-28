@@ -17,30 +17,19 @@ import { toast } from "sonner";
 import AddLensModal, { type GlassFormData } from "@/components/AddLensModal";
 import LensDetailsDrawer from "@/components/LensDetailsDrawer";
 import TableSkeleton from "@/components/TableSkeleton";
-import DataTable, {
-  type DataTableHeader,
-  type LensData,
-} from "@/components/DataTable";
+import DataTable, { type DataTableHeader, type LensData } from "@/components/DataTable";
 import { treatmentCombination } from "@/data/localData";
 import { useLenses } from "@/hooks/useLenses";
-import { useTreatments } from "@/hooks/useTreatments";
 import { isNetworkError } from "@/utils/authErrors";
-import {
-  getStockStatusSortValue,
-  orderTreatments,
-  parseLensSearch,
-} from "@/utils/stock";
+import { getStockStatusSortValue, orderTreatments, parseLensSearch } from "@/utils/stock";
 import { createMovementAndUpdateStock } from "@/services/movement.service";
 import BackButton from "@/components/BackButton.tsx";
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STOCK_STATUSES = ["Tous", "ok", "low", "out"] as const;
 type InventoryStockStatus = (typeof STOCK_STATUSES)[number];
 
-function isInventoryStockStatus(
-  value: string | null,
-): value is InventoryStockStatus {
+function isInventoryStockStatus(value: string | null): value is InventoryStockStatus {
   return STOCK_STATUSES.some((status) => status === value);
 }
 
@@ -48,24 +37,19 @@ export default function InventoryPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState<string>("");
-  const [selectedSubCategory, setSelectedSubCategory] =
-    useState<string>("Tous");
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("Tous");
   const [displayLimit, setDisplayLimit] = useState<number>(50);
   const [selectedLens, setSelectedLens] = useState<LensData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTreatments, setSelectedTreatments] = useState<string>("Tous");
-  const [selectedStockStatus, setSelectedStockStatus] =
-    useState<InventoryStockStatus>(() => {
-      const status = searchParams.get("stockStatus");
-      return isInventoryStockStatus(status) ? status : "Tous";
-    });
+  const [selectedStockStatus, setSelectedStockStatus] = useState<InventoryStockStatus>(() => {
+    const status = searchParams.get("stockStatus");
+    return isInventoryStockStatus(status) ? status : "Tous";
+  });
   const [isFilterVisible, setIsFilterVisible] = useState(false);
 
   const { id: organizationId } = useParams<{ id: string }>();
-  const validOrgId =
-    organizationId && UUID_REGEX.test(organizationId)
-      ? organizationId
-      : undefined;
+  const validOrgId = organizationId && UUID_REGEX.test(organizationId) ? organizationId : undefined;
 
   const {
     lenses: products,
@@ -75,7 +59,6 @@ export default function InventoryPage() {
     reload,
     addLens,
   } = useLenses(validOrgId);
-  const { treatments } = useTreatments();
 
   useEffect(() => {
     if (!organizationId || !UUID_REGEX.test(organizationId)) {
@@ -94,16 +77,13 @@ export default function InventoryPage() {
   const handleUpdateQuantity = async (lensId: string, newStock: number) => {
     const originalItem = products.find((p) => p.id === lensId);
     const originalStock = originalItem?.stock ?? 0;
-    const newStatus: "ok" | "low" | "out" =
-      newStock === 0 ? "out" : newStock <= 5 ? "low" : "ok";
+    const newStatus: "ok" | "low" | "out" = newStock === 0 ? "out" : newStock <= 5 ? "low" : "ok";
     const diff = newStock - originalStock;
 
     // 1. Mise à jour optimiste dans l'état local React (UI réactive)
     setProducts((prev) =>
       prev.map((item) =>
-        item.id === lensId
-          ? { ...item, stock: newStock, status: newStatus }
-          : item,
+        item.id === lensId ? { ...item, stock: newStock, status: newStatus } : item,
       ),
     );
 
@@ -120,9 +100,7 @@ export default function InventoryPage() {
       }
 
       if (diff !== 0) reload();
-      toast.success(
-        "Quantité et mouvement enregistrés avec succès dans la base de données.",
-      );
+      toast.success("Quantité et mouvement enregistrés avec succès dans la base de données.");
     } catch (err: any) {
       console.error("Erreur de mise à jour du stock :", err);
       // Rétablir la valeur précédente en cas d'échec
@@ -130,30 +108,22 @@ export default function InventoryPage() {
         originalStock === 0 ? "out" : originalStock <= 5 ? "low" : "ok";
       setProducts((prev) =>
         prev.map((item) =>
-          item.id === lensId
-            ? { ...item, stock: originalStock, status: prevStatus }
-            : item,
+          item.id === lensId ? { ...item, stock: originalStock, status: prevStatus } : item,
         ),
       );
 
       if (isNetworkError(err)) {
-        toast.error(
-          "Erreur de connexion réseau. Impossible de mettre à jour le stock.",
-        );
+        toast.error("Erreur de connexion réseau. Impossible de mettre à jour le stock.");
       } else {
-        toast.error(
-          err?.message ||
-            "Échec de la mise à jour de la quantité en base de données.",
-        );
+        toast.error(err?.message || "Échec de la mise à jour de la quantité en base de données.");
       }
     }
   };
 
   const handleCategoryChange = (cat: string) => {
     const available =
-      treatmentCombination.find(
-        (c) => c.LensType.toLowerCase() === cat.toLowerCase(),
-      )?.treatments ?? [];
+      treatmentCombination.find((c) => c.LensType.toLowerCase() === cat.toLowerCase())
+        ?.treatments ?? [];
 
     setSelectedSubCategory(cat);
     setSelectedTreatments((prev) => (available.includes(prev) ? prev : "Tous"));
@@ -203,17 +173,10 @@ export default function InventoryPage() {
   const hasIncompleteSearch = search.trim().length > 0 && lensSearch === null;
 
   const filteredProducts = products.filter((item) => {
-    const itemSubCat = item.subCategory
-      ? item.subCategory.toUpperCase().trim()
-      : "";
+    const itemSubCat = item.subCategory ? item.subCategory.toUpperCase().trim() : "";
     const selectedCat = selectedSubCategory.toUpperCase().trim();
-    const normalizedSelected = selectedTreatments
-      .toLowerCase()
-      .replace(/\s+/g, "");
-    const normalizedItem = item.treatments
-      .join("")
-      .toLowerCase()
-      .replace(/\s+/g, "");
+    const normalizedSelected = selectedTreatments.toLowerCase().replace(/\s+/g, "");
+    const normalizedItem = item.treatments.join("").toLowerCase().replace(/\s+/g, "");
     const normalizedItemReversed = [...item.treatments]
       .reverse()
       .join("")
@@ -225,29 +188,20 @@ export default function InventoryPage() {
       normalizedSelected === normalizedItem ||
       normalizedSelected === normalizedItemReversed;
 
-    const matchesCategory =
-      selectedCat === "TOUS" || itemSubCat === selectedCat;
+    const matchesCategory = selectedCat === "TOUS" || itemSubCat === selectedCat;
     const matchesStockStatus =
       selectedStockStatus === "Tous" || item.status === selectedStockStatus;
 
     let matchesCylinder = true;
-    if (lensSearch?.cylinder.kind === "positive")
-      matchesCylinder = item.cylinder > 0;
-    if (lensSearch?.cylinder.kind === "negative")
-      matchesCylinder = item.cylinder < 0;
+    if (lensSearch?.cylinder.kind === "positive") matchesCylinder = item.cylinder > 0;
+    if (lensSearch?.cylinder.kind === "negative") matchesCylinder = item.cylinder < 0;
     if (lensSearch?.cylinder.kind === "exact") {
       matchesCylinder = item.cylinder === lensSearch.cylinder.value;
     }
     const matchesSearch =
-      lensSearch === null ||
-      (item.sphere === lensSearch.sphere && matchesCylinder);
+      lensSearch === null || (item.sphere === lensSearch.sphere && matchesCylinder);
 
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesTreatments &&
-      matchesStockStatus
-    );
+    return matchesSearch && matchesCategory && matchesTreatments && matchesStockStatus;
   });
 
   const visibleProducts = filteredProducts.slice(0, displayLimit);
@@ -260,8 +214,7 @@ export default function InventoryPage() {
         sphere: Number(form.sphere),
         cylinder: form.cylindre.trim() === "" ? 0 : Number(form.cylindre),
         axis: form.axis?.trim() === "" ? null : Number(form.axis),
-        addition:
-          form.categorie === "PROGRESSIF" ? Number(form.addition) : null,
+        addition: form.categorie === "PROGRESSIF" ? Number(form.addition) : null,
         side_of_eye: form.cote_oeil,
         stock: form.quantite,
         treatmentIds: form.treatmentIds,
@@ -272,18 +225,13 @@ export default function InventoryPage() {
     } catch (error: unknown) {
       console.error("Erreur lors de l'ajout du verre :", error);
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Impossible d'ajouter le verre.",
-      );
+      toast.error(error instanceof Error ? error.message : "Impossible d'ajouter le verre.");
 
       return false;
     }
   };
 
-  const formatDiopter = (val: number) =>
-    val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2);
+  const formatDiopter = (val: number) => (val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2));
 
   const renderSideOfEye = (side: string) => {
     const s = side?.toUpperCase();
@@ -403,12 +351,8 @@ export default function InventoryPage() {
       headerClassName: "whitespace-nowrap",
       render: (val) => (
         <div className="flex items-baseline gap-1">
-          <span className="text-sm sm:text-base font-bold font-mono text-gray-950">
-            {val}
-          </span>
-          <span className="text-[11px] sm:text-xs text-gray-500 font-normal">
-            pcs
-          </span>
+          <span className="text-sm sm:text-base font-bold font-mono text-gray-950">{val}</span>
+          <span className="text-[11px] sm:text-xs text-gray-500 font-normal">pcs</span>
         </div>
       ),
     },
@@ -466,9 +410,7 @@ export default function InventoryPage() {
             <div className="space-y-5">
               <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h1 className="text-2xl font-semibold text-gray-900">
-                    Vue d’ensemble du stock
-                  </h1>
+                  <h1 className="text-2xl font-semibold text-gray-900">Vue d’ensemble du stock</h1>
                   <p className="mt-1 text-sm text-gray-500">
                     Inventaire des verres unifocaux et progressifs.
                   </p>
@@ -507,9 +449,7 @@ export default function InventoryPage() {
                         aria-label="Afficher les filtres"
                         aria-expanded={isFilterVisible}
                         aria-controls="inventory-filters"
-                        onClick={() =>
-                          setIsFilterVisible((visible) => !visible)
-                        }
+                        onClick={() => setIsFilterVisible((visible) => !visible)}
                         className={`lg:hidden flex items-center justify-center gap-2 shrink-0 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                           isFilterVisible ||
                           selectedSubCategory !== "Tous" ||
@@ -529,9 +469,7 @@ export default function InventoryPage() {
                         aria-hidden={!hasActiveFilters}
                         title="Réinitialiser les filtres"
                         className={`lg:hidden shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
-                          hasActiveFilters
-                            ? "visible opacity-100"
-                            : "invisible opacity-0"
+                          hasActiveFilters ? "visible opacity-100" : "invisible opacity-0"
                         }`}
                       >
                         <RotateCcw />
@@ -539,8 +477,8 @@ export default function InventoryPage() {
                     </div>
                     {hasIncompleteSearch && (
                       <p className="pl-1 text-[11px] text-gray-500">
-                        Saisissez une sphère complète (ex. 0.00 ou plan),
-                        éventuellement suivie du cylindre entre parenthèses.
+                        Saisissez une sphère complète (ex. 0.00 ou plan), éventuellement suivie du
+                        cylindre entre parenthèses.
                       </p>
                     )}
                   </div>
@@ -585,8 +523,7 @@ export default function InventoryPage() {
                       {treatmentCombination
                         .find(
                           (item) =>
-                            item.LensType.toLowerCase() ===
-                            selectedSubCategory.toLowerCase(),
+                            item.LensType.toLowerCase() === selectedSubCategory.toLowerCase(),
                         )
                         ?.treatments.map((treatment) => (
                           <option value={treatment} key={treatment}>
@@ -601,9 +538,7 @@ export default function InventoryPage() {
                       aria-hidden={!hasActiveFilters}
                       title="Réinitialiser les filtres"
                       className={`hidden lg:inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-opacity hover:bg-gray-50 ${
-                        hasActiveFilters
-                          ? "visible opacity-100"
-                          : "invisible opacity-0"
+                        hasActiveFilters ? "visible opacity-100" : "invisible opacity-0"
                       }`}
                     >
                       <RotateCcw size={15} color="#949494" />
@@ -632,11 +567,7 @@ export default function InventoryPage() {
                 emptyState={
                   products.length === 0 ? (
                     <div className="w-full bg-white rounded-xl border border-gray-200 p-12 text-center flex-1">
-                      <div
-                        className={
-                          "flex flex-col items-center justify-center text-center"
-                        }
-                      >
+                      <div className={"flex flex-col items-center justify-center text-center"}>
                         <div className="size-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
                           <Warehouse className="size-6" />
                         </div>
@@ -659,8 +590,7 @@ export default function InventoryPage() {
                       Aucun verre ne correspond à votre recherche
                     </p>
                     <p className="text-xs text-gray-400">
-                      Modifiez votre filtre SPH/CYL ou sélectionnez une autre
-                      catégorie.
+                      Modifiez votre filtre SPH/CYL ou sélectionnez une autre catégorie.
                     </p>
                   </div>
                 }

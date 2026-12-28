@@ -4,7 +4,6 @@ export function getRoleLabel(role: string | null | undefined): string {
     store_admin: "Administrateur du magasin",
     stock_manager: "Responsable du stock",
     order_manager: "Responsable des commandes",
-    client_owner: "Client",
   };
   if (!role) return "—";
   return labels[role] ?? role;

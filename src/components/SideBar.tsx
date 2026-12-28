@@ -52,16 +52,12 @@ export default function SideBar({ items }: SideBarProps) {
     .join("")
     .toUpperCase();
 
-  const role = access ? (access.kind === "store" ? access.localRole : "client_owner") : null;
-
-  const storeName = access?.kind === "store" ? access.store.name : undefined;
+  const isStore = access?.kind === "store";
+  const role = isStore ? access.localRole : null;
+  const storeName = isStore ? access.store.name : undefined;
 
   // Settings route
-  const settingsPath = access
-    ? access.kind === "store"
-      ? `/store/${access.store.id}/settings`
-      : "/settings"
-    : "/settings";
+  const settingsPath = isStore ? `/store/${access.store.id}/settings` : "/settings";
 
   // Close profile menu when clicking outside
   useEffect(() => {

@@ -24,28 +24,18 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
   const name = getUserDisplayName(user);
   const avatarCandidate = metadata.avatar_url ?? metadata.picture;
   const avatarUrl = typeof avatarCandidate === "string" ? avatarCandidate : null;
-  const isStore = access?.kind == "store";
+  const isStore = access?.kind === "store";
   const storeName = isStore ? access.store.name : undefined;
-  const role = access
-    ? isStore
-      ? access.localRole
-      : "client_owner"
-    : roleOverride;
-  const storeId = access
-    ? isStore
-      ? access.store.id
-      : access.client.id
-    : null;
+  const role = isStore ? access.localRole : roleOverride;
+  const storeId = isStore ? access.store.id : null;
   const normalizedPath = location.pathname.replace(/\/+$/, "");
   const storeBasePath = storeId ? `/store/${storeId}` : null;
-  const isStoreSection = Boolean(storeBasePath) && (normalizedPath === storeBasePath || normalizedPath.startsWith(`${storeBasePath}`))
+  const isStoreSection =
+    Boolean(storeBasePath) &&
+    (normalizedPath === storeBasePath || normalizedPath.startsWith(`${storeBasePath}/`));
   const canInvite = isStoreSection && access && canManageStoreTeam(access);
-  const logoPath = '/store';
-  const settingsPath = access
-    ? access.kind === "store"
-      ? `/${access.store.id}/settings`
-      : "/settings"
-    : "/settings";
+  const logoPath = "/store";
+  const settingsPath = isStore ? `/store/${access.store.id}/settings` : "/settings";
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -62,16 +52,16 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
   };
 
   return (
-      <>
-    <header className="z-10 w-full border-b border-gray-200 bg-white">
-      <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
-        <Link
-          to={logoPath}
-          className="flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          aria-label="Accueil Eccelenza"
-        >
-          <img src={eccelenzaLogo} alt="Eccelenza" className="h-8 w-auto object-contain" />
-        </Link>
+    <>
+      <header className="z-10 w-full border-b border-gray-200 bg-white">
+        <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+          <Link
+            to={logoPath}
+            className="flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            aria-label="Accueil Eccelenza"
+          >
+            <img src={eccelenzaLogo} alt="Eccelenza" className="h-8 w-auto object-contain" />
+          </Link>
 
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {canInvite && access?.kind === "store" && (
@@ -106,7 +96,11 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-gray-900">{name}</span>
-                  <span className="block truncate text-xs text-gray-500">{getRoleLabel(role)}</span>
+                  {role && (
+                    <span className="block truncate text-xs text-gray-500">
+                      {getRoleLabel(role)}
+                    </span>
+                  )}
                 </span>
                 <ChevronDown className="size-4 shrink-0 text-gray-500" aria-hidden="true" />
               </button>
@@ -122,7 +116,7 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
                     className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
                   >
                     <Settings className="size-4 text-gray-500" aria-hidden="true" />
-                    Paramètres
+                    Paramètre
                   </Link>
                   <button
                     type="button"
@@ -140,7 +134,11 @@ export default function AppHeader({ roleOverride = null }: { roleOverride?: stri
         </div>
       </header>
       {inviteOpen && canInvite && access?.kind === "store" && storeId && (
-        <InviteStoreModal storeId={storeId} onClose={() => setInviteOpen(false)} storeName={storeName} />
+        <InviteStoreModal
+          storeId={storeId}
+          onClose={() => setInviteOpen(false)}
+          storeName={storeName}
+        />
       )}
     </>
   );

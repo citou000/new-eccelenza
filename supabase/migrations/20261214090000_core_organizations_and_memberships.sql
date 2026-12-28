@@ -115,12 +115,10 @@ CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, private
+SET search_path = pg_catalog, public
 AS $$
 DECLARE
     v_full_name text;
-    v_company_name text;
-    v_company_id uuid;
 BEGIN
     v_full_name := NULLIF(btrim(NEW.raw_user_meta_data ->> 'full_name'), '');
 
@@ -131,37 +129,6 @@ BEGIN
         WHEN EXCLUDED.full_name <> '' THEN EXCLUDED.full_name
         ELSE public.profiles.full_name
     END;
-
-    IF NEW.raw_user_meta_data ->> 'signup_kind' IS DISTINCT FROM 'company' THEN
-        RETURN NEW;
-    END IF;
-
-    v_company_name := btrim(COALESCE(NEW.raw_user_meta_data ->> 'company_name', ''));
-    IF char_length(v_company_name) NOT BETWEEN 1 AND 160
-        OR v_company_name ~ '[[:cntrl:]]' THEN
-        RAISE EXCEPTION 'A valid company name is required'
-            USING ERRCODE = '22023';
-    END IF;
-
-    SELECT signup.organization_id
-    INTO v_company_id
-    FROM private.company_signup_provisioning AS signup
-    WHERE signup.auth_user_id = NEW.id
-    FOR UPDATE;
-
-    IF v_company_id IS NULL THEN
-        INSERT INTO public.organizations (name, type)
-        VALUES (v_company_name, 'company')
-        RETURNING id INTO v_company_id;
-
-        INSERT INTO private.company_signup_provisioning (auth_user_id, organization_id)
-        VALUES (NEW.id, v_company_id);
-    END IF;
-
-    INSERT INTO public.memberships (user_id, organization_id, role, status)
-    VALUES (NEW.id, v_company_id, 'company_admin', 'active')
-    ON CONFLICT (user_id, organization_id) DO NOTHING;
-
     RETURN NEW;
 END;
 $$;

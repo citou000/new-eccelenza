@@ -23,7 +23,9 @@ export function isNetworkError(error: unknown): boolean {
   if (!error) return false;
 
   const err = error as { name?: string; message?: string; status?: number; code?: string };
-  const message = String(err.message || error || "").toLowerCase();
+  const message = (
+    typeof err.message === "string" ? err.message : typeof error === "string" ? error : ""
+  ).toLowerCase();
   const name = String(err.name || "").toLowerCase();
 
   return (

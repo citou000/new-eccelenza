@@ -14,7 +14,12 @@ type InviteStoreModalProps = {
   onInvited?: () => void | Promise<void>;
 };
 
-export default function InviteStoreModal({ storeId, onClose, onInvited, storeName }: InviteStoreModalProps) {
+export default function InviteStoreModal({
+  storeId,
+  onClose,
+  onInvited,
+  storeName,
+}: InviteStoreModalProps) {
   const [email, setEmail] = useState("");
   const [selectedRole, setSelectedRole] = useState<InvitationRole>("store_admin");
   const [requestKey] = useState(() => crypto.randomUUID());
@@ -67,7 +72,8 @@ export default function InviteStoreModal({ storeId, onClose, onInvited, storeNam
               Inviter un membre
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Une invitation sera envoyée. L'adhésion {storeName ? `à ${storeName}` : ""} sera créée après acceptation.
+              Une invitation sera envoyée. L'adhésion {storeName ? `à ${storeName}` : ""} sera créée
+              après acceptation.
             </p>
           </div>
           <button

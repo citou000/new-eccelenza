@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,12 +13,18 @@ export default function AcceptInvitationPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const invitationId = searchParams.get("invitation_id");
+  const [fullName, setFullName] = useState(() =>
+    typeof user?.user_metadata.full_name === "string" ? user.user_metadata.full_name : "",
+  );
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const needsPasswordSetup =
     user?.user_metadata.invitation_id === invitationId &&
-    user?.user_metadata.invitation_signup !== true;
+    user?.user_metadata.invitation_signup !== true &&
+    user?.user_metadata.invitation_password_set !== true;
 
   useEffect(() => {
     if (!invitationId) toast.error("Le lien d'invitation est incomplet.");
@@ -26,15 +33,34 @@ export default function AcceptInvitationPage() {
   const handleAccept = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user || !invitationId) return;
-    if (needsPasswordSetup && password !== confirmPassword) {
-      toast.error("Les mots de passe ne correspondent pas.");
-      return;
+    if (needsPasswordSetup) {
+      if (!fullName.trim()) {
+        toast.error("Veuillez renseigner vos nom et prénoms.");
+        return;
+      }
+      if (password.length < 8) {
+        toast.error("Le mot de passe doit contenir au moins 8 caractères.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        toast.error("Les mots de passe ne correspondent pas.");
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
       if (needsPasswordSetup) {
-        const { error } = await supabase.auth.updateUser({ password });
+        const name = fullName.trim();
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .update({ full_name: name })
+          .eq("id", user.id);
+        if (profileError) throw new Error("Impossible d'enregistrer vos nom et prénoms.");
+        const { error } = await supabase.auth.updateUser({
+          password,
+          data: { full_name: name, invitation_password_set: true },
+        });
         if (error) throw error;
       }
       const storeId = await acceptStoreInvitation(invitationId);
@@ -88,28 +114,87 @@ export default function AcceptInvitationPage() {
             <form onSubmit={handleAccept} className="mt-5 space-y-4">
               {needsPasswordSetup && (
                 <>
-                  <label className="block text-sm font-medium">
-                    Choisir un mot de passe
-                    <input
-                      type="password"
-                      minLength={8}
-                      required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-                    />
-                  </label>
-                  <label className="block text-sm font-medium">
-                    Confirmer le mot de passe
-                    <input
-                      type="password"
-                      minLength={8}
-                      required
-                      value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
-                    />
-                  </label>
+                  <div>
+                    <label htmlFor="accept-name" className="block text-sm font-medium">
+                      Nom et prénoms
+                    </label>
+                    <div className="relative mt-1">
+                      <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="accept-name"
+                        type="text"
+                        autoComplete="name"
+                        required
+                        disabled={submitting}
+                        value={fullName}
+                        onChange={(event) => setFullName(event.target.value)}
+                        placeholder="John Doe"
+                        className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="accept-password" className="block text-sm font-medium">
+                      Choisir un mot de passe
+                    </label>
+                    <div className="relative mt-1">
+                      <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="accept-password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                        disabled={submitting}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-10 text-sm"
+                      />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-label={
+                          showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"
+                        }
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600"
+                      >
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="accept-password-confirm" className="block text-sm font-medium">
+                      Confirmer le mot de passe
+                    </label>
+                    <div className="relative mt-1">
+                      <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="accept-password-confirm"
+                        type={showPasswordConfirm ? "text" : "password"}
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                        disabled={submitting}
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-10 text-sm"
+                      />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-label={
+                          showPasswordConfirm
+                            ? "Masquer le mot de passe"
+                            : "Afficher le mot de passe"
+                        }
+                        onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-gray-600"
+                      >
+                        {showPasswordConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </div>
                 </>
               )}
               <button

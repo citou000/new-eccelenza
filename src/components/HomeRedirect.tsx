@@ -7,9 +7,9 @@ export default function HomeRedirect() {
 
   if (loading) {
     return (
-        <div className="flex h-screen w-full items-center justify-center bg-gray-50">
-          <LoadingSpinner />
-        </div>
+      <div className="flex h-screen w-full items-center justify-center bg-gray-50">
+        <LoadingSpinner />
+      </div>
     );
   }
 

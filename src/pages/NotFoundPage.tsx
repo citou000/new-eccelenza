@@ -14,15 +14,11 @@ export const NotFoundPage: React.FC = () => {
       <header className="z-10 w-full border-b border-gray-200 bg-white">
         <div className="flex w-full items-center px-4 py-3 sm:px-6 lg:px-8">
           <Link
-              to="/store"
-              className="flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              aria-label="Accueil Eccelenza"
+            to="/store"
+            className="flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            aria-label="Accueil Eccelenza"
           >
-            <img
-                src={logo}
-                alt="Eccelenza"
-                className="h-8 w-auto object-contain"
-            />
+            <img src={logo} alt="Eccelenza" className="h-8 w-auto object-contain" />
           </Link>
         </div>
       </header>

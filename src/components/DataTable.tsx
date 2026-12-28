@@ -27,7 +27,7 @@ export interface DataTableHeader<T = any> {
   /** Optional function receiving the row and returning the value used for sorting */
   sortValue?: (row: T) => any;
   /** Optional explicit data type hint ("string", "number", "date") */
-  type?: "string" | "number" | "date" | string;
+  type?: string;
   /** Optional CSS classes for the header cell */
   headerClassName?: string;
   /** Optional CSS classes for the table body cells of this column */

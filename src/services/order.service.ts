@@ -1,7 +1,7 @@
 import { supabase } from "@/utils/supabase";
 import { mapOrderRow } from "@/utils/orderData";
 import type { OrderData, OrderItemData } from "@/types/order.types";
-import type { Json, Tables } from "@/types/database.types";
+import type { Database, Json, Tables } from "@/types/database.types";
 
 type OrderRow = Tables<"orders">;
 type OrderItemRow = Tables<"order_items">;
@@ -26,6 +26,17 @@ export type ClientOrderItemInput = {
   }[];
 };
 
+type GeneratedPlaceClientOrderArgs = Database["public"]["Functions"]["place_client_order"]["Args"];
+
+type PlaceClientOrderArgs = Omit<
+  GeneratedPlaceClientOrderArgs,
+  "p_reference" | "p_customer_name" | "p_customer_phone"
+> & {
+  p_reference: string | null;
+  p_customer_name: string | null;
+  p_customer_phone: string | null;
+};
+
 export async function placeClientOrder(input: {
   clientId: string;
   reference: string | null;
@@ -33,13 +44,17 @@ export async function placeClientOrder(input: {
   customerPhone: string | null;
   items: ClientOrderItemInput[];
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("place_client_order", {
+  const args: PlaceClientOrderArgs = {
     p_client_id: input.clientId,
     p_reference: input.reference,
     p_customer_name: input.customerName,
     p_customer_phone: input.customerPhone,
     p_items: input.items as Json,
-  });
+  };
+  const { data, error } = await supabase.rpc(
+    "place_client_order",
+    args as GeneratedPlaceClientOrderArgs,
+  );
   if (error) throw error;
   if (typeof data !== "string") throw new Error("La commande n'a pas été confirmée.");
   return data;

@@ -127,6 +127,7 @@ export default function StoreTeamPage() {
         {inviteModalOpen && storeId && (
           <InviteStoreModal
             storeId={storeId}
+            storeName={access.store.name}
             onClose={() => setInviteModalOpen(false)}
             onInvited={loadTeam}
           />

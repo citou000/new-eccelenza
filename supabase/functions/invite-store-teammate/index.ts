@@ -62,7 +62,7 @@ Deno.serve(async (request: Request) => {
     if (invitationError?.code === "23505") {
       return jsonResponse(409, {
         code: "INVITATION_CONFLICT",
-        error: invitationError.details?.includes("store_invitations_one_pending_idx")
+        error: invitationError.message?.includes("store_invitations_one_pending_idx")
           ? "Une invitation est déjà en attente pour cette adresse dans ce magasin."
           : "Cette invitation est déjà en cours de traitement. Réessayez.",
       });

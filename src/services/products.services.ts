@@ -10,13 +10,9 @@ import type {
 import type { Tables } from "@/types/database.types";
 import type { Database } from "@/types/database.types";
 
-type GeneratedArgs =
-  Database["public"]["Functions"]["add_store_lens_product"]["Args"];
+type GeneratedArgs = Database["public"]["Functions"]["add_store_lens_product"]["Args"];
 
-export type AddLensProductArgs = Omit<
-  GeneratedArgs,
-  "p_axis" | "p_addition"
-> & {
+export type AddLensProductArgs = Omit<GeneratedArgs, "p_axis" | "p_addition"> & {
   p_axis: number | null;
   p_addition: number | null;
 };
@@ -31,23 +27,16 @@ export async function fetchLenses(storeId: string): Promise<LensData[]> {
   if (stockError) throw stockError;
   if (!stockRows?.length) return [];
 
-  const productIds = [
-    ...new Set(stockRows.map(({ lens_product_id }) => lens_product_id)),
-  ];
+  const productIds = [...new Set(stockRows.map(({ lens_product_id }) => lens_product_id))];
   const [productsResult, mappingsResult, treatments] = await Promise.all([
     supabase.from("lens_products").select("*").in("id", productIds),
-    supabase
-      .from("lens_product_treatments")
-      .select("*")
-      .in("lens_product_id", productIds),
+    supabase.from("lens_product_treatments").select("*").in("lens_product_id", productIds),
     fetchTreatments(),
   ]);
   if (productsResult.error) throw productsResult.error;
   if (mappingsResult.error) throw mappingsResult.error;
 
-  const productById = new Map(
-    (productsResult.data ?? []).map((product) => [product.id, product]),
-  );
+  const productById = new Map((productsResult.data ?? []).map((product) => [product.id, product]));
   const stockByProduct = new Map(
     stockRows.map((stock) => [stock.lens_product_id, stock.quantity_on_hand]),
   );
@@ -109,16 +98,8 @@ export async function fetchTreatments(): Promise<Treatment[]> {
   return rows.map(({ id, code, label }) => ({ treatment_id: id, code, label }));
 }
 
-export async function createLens(
-  storeId: string,
-  lens: LensSubmission,
-): Promise<string> {
-  const numbers = [
-    lens.refractionIndex,
-    lens.sphere,
-    lens.cylinder,
-    lens.stock,
-  ];
+export async function createLens(storeId: string, lens: LensSubmission): Promise<string> {
+  const numbers = [lens.refractionIndex, lens.sphere, lens.cylinder, lens.stock];
   if (numbers.some((value) => !Number.isFinite(value))) {
     throw new Error("Valeurs optiques numériques invalides.");
   }
@@ -132,13 +113,10 @@ export async function createLens(
     );
   }
   if (!Number.isInteger(lens.stock) || lens.stock < 0) {
-    throw new Error(
-      "La quantité en stock doit être un nombre entier positif ou nul.",
-    );
+    throw new Error("La quantité en stock doit être un nombre entier positif ou nul.");
   }
 
-  const lensType =
-    lens.subCategory === "UNIFOCAUX" ? "UNIFOCAL" : lens.subCategory;
+  const lensType = lens.subCategory === "UNIFOCAUX" ? "UNIFOCAL" : lens.subCategory;
   const args: AddLensProductArgs = {
     p_store_id: storeId,
     p_lens_type: lensType,
@@ -153,7 +131,6 @@ export async function createLens(
   };
   const { data, error } = await supabase.rpc("add_store_lens_product", args as GeneratedArgs);
   if (error) throw error;
-  if (!data)
-    throw new Error("L'ajout du verre n'a retourné aucun identifiant.");
+  if (!data) throw new Error("L'ajout du verre n'a retourné aucun identifiant.");
   return data;
 }

@@ -66,9 +66,7 @@ const FIELD_ORDER: SelectionField[] = [
 ];
 
 const getUniqueNumbers = (values: (number | null)[]) =>
-  [...new Set(values.filter((v): v is number => v !== null))].sort(
-    (a, b) => a - b,
-  );
+  [...new Set(values.filter((v): v is number => v !== null))].sort((a, b) => a - b);
 
 const formatOpticalValue = (value: number) => {
   if (value === 0) return "0.00";
@@ -131,8 +129,7 @@ export default function AddMovementModal({
   const [selection, setSelection] = useState<SelectionState>(EMPTY_SELECTION);
 
   const [selectedProductId, setSelectedProductId] = useState("");
-  const [movementType, setMovementType] =
-    useState<ManualMovementType>(defaultMovementType);
+  const [movementType, setMovementType] = useState<ManualMovementType>(defaultMovementType);
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -183,9 +180,7 @@ export default function AddMovementModal({
 
   // 1. Catégories réellement présentes dans les produits.
   const categoryOptions = useMemo<SelectOption[]>(() => {
-    const categories = [
-      ...new Set(products.map((product) => product.subCategory)),
-    ];
+    const categories = [...new Set(products.map((product) => product.subCategory))];
 
     return categories.map((category) => ({
       value: category,
@@ -197,8 +192,7 @@ export default function AddMovementModal({
   const categoryProducts = useMemo(
     () =>
       products.filter(
-        (product) =>
-          !selection.category || product.subCategory === selection.category,
+        (product) => !selection.category || product.subCategory === selection.category,
       ),
     [products, selection.category],
   );
@@ -206,9 +200,7 @@ export default function AddMovementModal({
   // 3. Indices disponibles pour la catégorie.
   const indexOptions = useMemo<SelectOption[]>(
     () =>
-      getUniqueNumbers(
-        categoryProducts.map((product) => product.refractionIndex),
-      ).map((index) => ({
+      getUniqueNumbers(categoryProducts.map((product) => product.refractionIndex)).map((index) => ({
         value: String(index),
         label: formatIndex(index),
       })),
@@ -228,20 +220,17 @@ export default function AddMovementModal({
   // 4. Sphères disponibles.
   const sphereOptions = useMemo<SelectOption[]>(
     () =>
-      getUniqueNumbers(indexProducts.map((product) => product.sphere)).map(
-        (sphere) => ({
-          value: String(sphere),
-          label: formatOpticalValue(sphere),
-        }),
-      ),
+      getUniqueNumbers(indexProducts.map((product) => product.sphere)).map((sphere) => ({
+        value: String(sphere),
+        label: formatOpticalValue(sphere),
+      })),
     [indexProducts],
   );
 
   const sphereProducts = useMemo(
     () =>
       indexProducts.filter(
-        (product) =>
-          !selection.sphere || product.sphere === Number(selection.sphere),
+        (product) => !selection.sphere || product.sphere === Number(selection.sphere),
       ),
     [indexProducts, selection.sphere],
   );
@@ -249,37 +238,30 @@ export default function AddMovementModal({
   // 5. Cylindres disponibles.
   const cylinderOptions = useMemo<SelectOption[]>(
     () =>
-      getUniqueNumbers(sphereProducts.map((product) => product.cylinder)).map(
-        (cylinder) => ({
-          value: String(cylinder),
-          label: formatOpticalValue(cylinder),
-        }),
-      ),
+      getUniqueNumbers(sphereProducts.map((product) => product.cylinder)).map((cylinder) => ({
+        value: String(cylinder),
+        label: formatOpticalValue(cylinder),
+      })),
     [sphereProducts],
   );
 
   const cylinderProducts = useMemo(
     () =>
       sphereProducts.filter(
-        (product) =>
-          !selection.cylinder ||
-          product.cylinder === Number(selection.cylinder),
+        (product) => !selection.cylinder || product.cylinder === Number(selection.cylinder),
       ),
     [sphereProducts, selection.cylinder],
   );
 
   // 6. Axes disponibles uniquement si le cylindre est différent de zéro.
-  const showAxis =
-    selection.cylinder !== "" && Number(selection.cylinder) !== 0;
+  const showAxis = selection.cylinder !== "" && Number(selection.cylinder) !== 0;
 
   const axisOptions = useMemo<SelectOption[]>(
     () =>
-      getUniqueNumbers(cylinderProducts.map((product) => product.axis)).map(
-        (axis) => ({
-          value: String(axis),
-          label: `${axis}°`,
-        }),
-      ),
+      getUniqueNumbers(cylinderProducts.map((product) => product.axis)).map((axis) => ({
+        value: String(axis),
+        label: `${axis}°`,
+      })),
     [cylinderProducts],
   );
 
@@ -287,8 +269,7 @@ export default function AddMovementModal({
     () =>
       cylinderProducts.filter(
         (product) =>
-          !showAxis ||
-          (selection.axis !== "" && product.axis === Number(selection.axis)),
+          !showAxis || (selection.axis !== "" && product.axis === Number(selection.axis)),
       ),
     [cylinderProducts, selection.axis, showAxis],
   );
@@ -298,12 +279,10 @@ export default function AddMovementModal({
 
   const additionOptions = useMemo<SelectOption[]>(
     () =>
-      getUniqueNumbers(axisProducts.map((product) => product.addition)).map(
-        (addition) => ({
-          value: String(addition),
-          label: formatOpticalValue(addition),
-        }),
-      ),
+      getUniqueNumbers(axisProducts.map((product) => product.addition)).map((addition) => ({
+        value: String(addition),
+        label: formatOpticalValue(addition),
+      })),
     [axisProducts],
   );
 
@@ -312,8 +291,7 @@ export default function AddMovementModal({
       axisProducts.filter(
         (product) =>
           !showAddition ||
-          (selection.addition !== "" &&
-            product.addition === Number(selection.addition)),
+          (selection.addition !== "" && product.addition === Number(selection.addition)),
       ),
     [axisProducts, selection.addition, showAddition],
   );
@@ -321,12 +299,10 @@ export default function AddMovementModal({
   // 8. Côtés disponibles.
   const sideOptions = useMemo<SelectOption[]>(
     () =>
-      [...new Set(additionProducts.map((product) => product.side_of_eye))].map(
-        (side) => ({
-          value: side,
-          label: SIDE_LABELS[side],
-        }),
-      ),
+      [...new Set(additionProducts.map((product) => product.side_of_eye))].map((side) => ({
+        value: side,
+        label: SIDE_LABELS[side],
+      })),
     [additionProducts],
   );
 
@@ -343,9 +319,7 @@ export default function AddMovementModal({
   const matchingProducts = useMemo(
     () =>
       isSelectionComplete
-        ? additionProducts.filter(
-            (product) => product.side_of_eye === selection.side,
-          )
+        ? additionProducts.filter((product) => product.side_of_eye === selection.side)
         : [],
     [additionProducts, isSelectionComplete, selection.side],
   );
@@ -355,10 +329,7 @@ export default function AddMovementModal({
       return matchingProducts[0];
     }
 
-    return (
-      matchingProducts.find((product) => product.id === selectedProductId) ??
-      null
-    );
+    return matchingProducts.find((product) => product.id === selectedProductId) ?? null;
   }, [matchingProducts, selectedProductId]);
 
   const parsedQuantity = Number(quantity);
@@ -387,10 +358,7 @@ export default function AddMovementModal({
       return;
     }
 
-    if (
-      movementType === "ADJUSTMENT" &&
-      parsedQuantity < -selectedProduct.stock
-    ) {
+    if (movementType === "ADJUSTMENT" && parsedQuantity < -selectedProduct.stock) {
       setError("Cet ajustement entraînerait un stock négatif.");
       return;
     }
@@ -428,9 +396,7 @@ export default function AddMovementModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Nouveau mouvement
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900">Nouveau mouvement</h2>
             <p className="mt-0.5 text-sm text-gray-500">
               Sélectionnez les caractéristiques du verre concerné.
             </p>
@@ -450,9 +416,7 @@ export default function AddMovementModal({
           <div className="space-y-6 overflow-y-auto px-6 py-5">
             {/* Caractéristiques du verre */}
             <section className="space-y-4">
-              <h3 className="text-sm font-semibold text-gray-800">
-                Caractéristiques du verre
-              </h3>
+              <h3 className="text-sm font-semibold text-gray-800">Caractéristiques du verre</h3>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FieldSelect
@@ -467,9 +431,7 @@ export default function AddMovementModal({
                   value={selection.refractionIndex}
                   options={indexOptions}
                   disabled={!selection.category}
-                  onChange={(value) =>
-                    updateSelection("refractionIndex", value)
-                  }
+                  onChange={(value) => updateSelection("refractionIndex", value)}
                 />
 
                 <FieldSelect
@@ -504,9 +466,7 @@ export default function AddMovementModal({
                     label="Addition (ADD)"
                     value={selection.addition}
                     options={additionOptions}
-                    disabled={
-                      !selection.cylinder || (showAxis && !selection.axis)
-                    }
+                    disabled={!selection.cylinder || (showAxis && !selection.axis)}
                     onChange={(value) => updateSelection("addition", value)}
                   />
                 )}
@@ -528,9 +488,7 @@ export default function AddMovementModal({
             {/* Référence du produit */}
             {isSelectionComplete && (
               <section className="space-y-3">
-                <h3 className="text-sm font-semibold text-gray-800">
-                  Référence correspondante
-                </h3>
+                <h3 className="text-sm font-semibold text-gray-800">Référence correspondante</h3>
 
                 {matchingProducts.length === 0 ? (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -542,15 +500,13 @@ export default function AddMovementModal({
                       Une référence correspond à votre sélection.
                     </p>
                     <p className="mt-1 text-sm text-green-800">
-                      Stock disponible :{" "}
-                      <strong>{matchingProducts[0].stock}</strong>
+                      Stock disponible : <strong>{matchingProducts[0].stock}</strong>
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <p className="text-sm text-gray-500">
-                      Plusieurs références correspondent. Choisissez celle qui
-                      convient :
+                      Plusieurs références correspondent. Choisissez celle qui convient :
                     </p>
 
                     <select
@@ -563,8 +519,8 @@ export default function AddMovementModal({
                       {matchingProducts.map((product) => (
                         <option key={product.id} value={product.id}>
                           {product.lensDesign || "Sans design"} —{" "}
-                          {product.treatments.join(", ") || "Sans traitement"} —
-                          Stock : {product.stock}
+                          {product.treatments.join(", ") || "Sans traitement"} — Stock :{" "}
+                          {product.stock}
                         </option>
                       ))}
                     </select>
@@ -574,9 +530,7 @@ export default function AddMovementModal({
                 {selectedProduct && (
                   <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm text-gray-500">
-                        Stock actuel
-                      </span>
+                      <span className="text-sm text-gray-500">Stock actuel</span>
                       <span className="text-lg font-semibold text-gray-900">
                         {selectedProduct.stock}
                       </span>
@@ -594,9 +548,7 @@ export default function AddMovementModal({
 
             {/* Type de mouvement */}
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-gray-800">
-                Type de mouvement
-              </h3>
+              <h3 className="text-sm font-semibold text-gray-800">Type de mouvement</h3>
 
               <div className="grid grid-cols-3 gap-2">
                 <button
@@ -641,8 +593,8 @@ export default function AddMovementModal({
 
               {movementType === "ADJUSTMENT" && (
                 <p className="text-xs text-gray-500">
-                  Utilisez une valeur positive pour augmenter le stock et une
-                  valeur négative pour le diminuer.
+                  Utilisez une valeur positive pour augmenter le stock et une valeur négative pour
+                  le diminuer.
                 </p>
               )}
             </section>
@@ -650,28 +602,20 @@ export default function AddMovementModal({
             {/* Quantité et motif */}
             <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-gray-700">
-                  Quantité
-                </label>
+                <label className="block text-sm font-medium text-gray-700">Quantité</label>
 
                 <input
                   type="number"
                   step="1"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  placeholder={
-                    movementType === "ADJUSTMENT"
-                      ? "Ex. : -5 ou 10"
-                      : "Ex. : 10"
-                  }
+                  placeholder={movementType === "ADJUSTMENT" ? "Ex. : -5 ou 10" : "Ex. : 10"}
                   className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-gray-700">
-                  Motif
-                </label>
+                <label className="block text-sm font-medium text-gray-700">Motif</label>
 
                 <input
                   type="text"

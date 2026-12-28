@@ -8,7 +8,7 @@ export interface ColumnSortConfig<T = any> {
   key: string;
   sortable?: boolean;
   sortValue?: (row: T) => any;
-  type?: "string" | "number" | "date" | string;
+  type?: string;
 }
 
 /**
@@ -99,7 +99,10 @@ export function compareValues(a: any, b: any, typeHint?: string): number {
   // 3. String comparison (fallback with natural sort order)
   const strA = String(a);
   const strB = String(b);
-  return strA.localeCompare(strB, undefined, { numeric: true, sensitivity: "base" });
+  return strA.localeCompare(strB, undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
 }
 
 /**
