@@ -1,13 +1,13 @@
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 import { supabase } from "@/utils/supabase";
 import { toast, Toaster } from "sonner";
 import LoadingSpinner from "./LoadingSpinner";
 import { getAuthErrorMessage } from "@/utils/authErrors";
 
 export default function Login() {
-  const location = useLocation();
+  // const location = useLocation();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -127,7 +127,7 @@ export default function Login() {
           {isLoading ? <LoadingSpinner /> : "Se connecter"}
         </button>
 
-        <p className="text-xs text-gray-600 text-center">
+        {/* <p className="text-xs text-gray-600 text-center">
           Vous n'avez pas de compte ?{" "}
           <Link
             to="/signup"
@@ -136,7 +136,7 @@ export default function Login() {
           >
             Inscrivez-vous
           </Link>
-        </p>
+        </p> */}
       </form>
     </>
   );
