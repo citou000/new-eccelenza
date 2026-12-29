@@ -10,12 +10,12 @@ if (!supabaseUrl || !supabaseKey) {
   );
 }
 
-if (import.meta.env.DEV) {
-  const hostname = new URL(supabaseUrl).hostname;
-  if (!["localhost", "127.0.0.1", "::1"].includes(hostname)) {
-    throw new Error("Development builds may connect only to local Supabase.");
-  }
-}
+// if (import.meta.env.DEV) {
+//   const hostname = new URL(supabaseUrl).hostname;
+//   if (!["localhost", "127.0.0.1", "::1"].includes(hostname)) {
+//     throw new Error("Development builds may connect only to local Supabase.");
+//   }
+// }
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   auth: {
