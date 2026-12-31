@@ -48,7 +48,7 @@ export default function StoreWorkspacePage() {
 
   const secondaryLinks =
     !isStoreAdmin && localRole === "stock_manager"
-      ? [{ to: `/${store.id}/movement`, label: "Mouvements de stock" }]
+      ? [{ to: `/store/${store.id}/movement`, label: "Mouvements de stock" }]
       : [];
 
   return (

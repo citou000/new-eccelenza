@@ -27,7 +27,7 @@ export default function StoreTeamPage() {
   const storeId = access.kind === "store" ? access.store.id : null;
   const canManage = canManageStoreTeam(access);
   const redirectPath =
-    access.kind === "store" ? `/${access.store.id}` : `/${access.client.id}/order`;
+    access.kind === "store" ? `/store/${access.store.id}` : `/${access.client.id}/order`;
   const [teammates, setTeammates] = useState<Teammate[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);

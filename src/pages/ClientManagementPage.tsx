@@ -29,7 +29,7 @@ export default function ClientManagementPage() {
   const storeName = access.kind === "store" ? access.store.name : null;
   const canManage = access.kind === "store" && access.isStoreAdmin;
   const redirectPath =
-    access.kind === "store" ? `/${access.store.id}` : `/${access.client.id}/order`;
+    access.kind === "store" ? `/store/${access.store.id}` : `/${access.client.id}/order`;
   const [stores, setStores] = useState<StoreOption[]>([]);
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [storeSelections, setStoreSelections] = useState<Record<string, string>>({});
