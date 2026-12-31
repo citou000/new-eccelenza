@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import {
   ArrowDownLeft,
@@ -11,6 +11,9 @@ import {
   Layers,
   AlertTriangle,
   User,
+  ChevronDown,
+  ListFilter,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/utils/supabase";
@@ -25,6 +28,15 @@ import BackButton from "@/components/BackButton.tsx";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const FILTER_OPTIONS = [
+  { id: "Tous", label: "Tous" },
+  { id: "IN", label: "Entrées (IN)" },
+  { id: "OUT", label: "Sorties (OUT)" },
+  { id: "ADJUSTMENT", label: "Ajustements" },
+  { id: "ORDER", label: "Commandes sans stock" },
+  { id: "BACKORDER", label: "Commandes spéciales" },
+] as const;
+
 export default function MovementPage() {
   const navigate = useNavigate();
   const { id: organizationId } = useParams<{ id: string }>();
@@ -36,6 +48,21 @@ export default function MovementPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isFilterMenuOpen, setIsFilterMenuOpen] = useState<boolean>(false);
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isFilterMenuOpen) return;
+
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!filterMenuRef.current?.contains(event.target as Node)) {
+        setIsFilterMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [isFilterMenuOpen]);
 
   const loadData = useCallback(async () => {
     if (!organizationId || !UUID_REGEX.test(organizationId)) return;
@@ -183,7 +210,7 @@ export default function MovementPage() {
 
   return (
     <>
-      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
+      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[80%] lg:px-0 lg:py-8">
         <BackButton to={`/store/${organizationId}/inventory`} />
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -276,27 +303,57 @@ export default function MovementPage() {
             />
           </div>
 
-          <div className="flex gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-            {[
-              { id: "Tous", label: "Tous" },
-              { id: "IN", label: "Entrées (IN)" },
-              { id: "OUT", label: "Sorties (OUT)" },
-              { id: "ADJUSTMENT", label: "Ajustements" },
-              { id: "ORDER", label: "Commandes sans stock" },
-              { id: "BACKORDER", label: "Commandes spéciales" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setTypeFilter(tab.id)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap transition-colors cursor-pointer ${
-                  typeFilter === tab.id
-                    ? "bg-primary/10 text-primary font-semibold border border-primary/20"
-                    : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+          <div className="relative w-full sm:w-auto" ref={filterMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsFilterMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={isFilterMenuOpen}
+              className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer sm:w-auto ${
+                typeFilter === "Tous"
+                  ? "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                  : "border-primary/30 bg-primary/10 text-primary"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <ListFilter className="size-4 shrink-0" />
+                <span>
+                  {FILTER_OPTIONS.find((option) => option.id === typeFilter)?.label ?? "Tous"}
+                </span>
+              </span>
+              <ChevronDown
+                className={`size-4 shrink-0 transition-transform ${
+                  isFilterMenuOpen ? "rotate-180" : ""
                 }`}
+              />
+            </button>
+
+            {isFilterMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 z-30 mt-1 w-full min-w-48 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg sm:w-56"
               >
-                {tab.label}
-              </button>
-            ))}
+                {FILTER_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setTypeFilter(option.id);
+                      setIsFilterMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      typeFilter === option.id
+                        ? "bg-primary/10 font-semibold text-primary"
+                        : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    <span>{option.label}</span>
+                    {typeFilter === option.id && <Check className="size-3.5 shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -323,8 +380,8 @@ export default function MovementPage() {
             </button>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-gray-300 shadow-xs flex-1 min-h-0 max-h-[calc(100vh-24rem)] flex flex-col overflow-hidden">
-            <div className="min-h-0 flex-1 overflow-auto">
+          <div className="bg-white rounded-xl border border-gray-300 shadow-xs flex flex-col overflow-hidden">
+            <div className="w-full overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-gray-200 text-gray-500 font-semibold text-xs uppercase tracking-wider">

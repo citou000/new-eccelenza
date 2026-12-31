@@ -27,7 +27,8 @@ export default function LensDetailsDrawer({
 
   if (!lens) return null;
 
-  const formatDiopter = (val: number) => (val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2));
+  const formatDiopter = (val: number | null | undefined) =>
+    val == null ? "—" : val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2);
 
   // Calcul dynamique du statut en fonction de la valeur de stock en cours de modification
   const currentStatus = stock === 0 ? "out" : stock <= 5 ? "low" : "ok";

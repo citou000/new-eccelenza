@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Eye,
   ListFilter,
@@ -9,20 +10,27 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Upload,
   Warehouse,
   XCircle,
 } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import AddLensModal, { type GlassFormData } from "@/components/AddLensModal";
+import ImportLensesModal from "@/components/ImportLensesModal";
 import LensDetailsDrawer from "@/components/LensDetailsDrawer";
 import TableSkeleton from "@/components/TableSkeleton";
 import DataTable, { type DataTableHeader, type LensData } from "@/components/DataTable";
 import { treatmentCombination } from "@/data/localData";
 import { useLenses } from "@/hooks/useLenses";
+import { useOptionalWorkspace } from "@/hooks/useWorkspace";
+import { canAccessWorkspacePermission } from "@/utils/workspacePermissions";
 import { isNetworkError } from "@/utils/authErrors";
 import { getStockStatusSortValue, orderTreatments, parseLensSearch } from "@/utils/stock";
 import { createMovementAndUpdateStock } from "@/services/movement.service";
+import { createLensBatch } from "@/services/products.services";
+import type { LensBatchSummary } from "@/services/products.services";
+import type { LensBatchRow } from "@/utils/lensBatch";
 import BackButton from "@/components/BackButton.tsx";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,6 +49,9 @@ export default function InventoryPage() {
   const [displayLimit, setDisplayLimit] = useState<number>(50);
   const [selectedLens, setSelectedLens] = useState<LensData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const addMenuRef = useRef<HTMLDivElement>(null);
   const [selectedTreatments, setSelectedTreatments] = useState<string>("Tous");
   const [selectedStockStatus, setSelectedStockStatus] = useState<InventoryStockStatus>(() => {
     const status = searchParams.get("stockStatus");
@@ -50,6 +61,9 @@ export default function InventoryPage() {
 
   const { id: organizationId } = useParams<{ id: string }>();
   const validOrgId = organizationId && UUID_REGEX.test(organizationId) ? organizationId : undefined;
+
+  const access = useOptionalWorkspace();
+  const canImportLenses = access ? canAccessWorkspacePermission(access, "manage_stock") : false;
 
   const {
     lenses: products,
@@ -66,6 +80,19 @@ export default function InventoryPage() {
       return;
     }
   }, [organizationId, navigate]);
+
+  useEffect(() => {
+    if (!isAddMenuOpen) return;
+
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!addMenuRef.current?.contains(event.target as Node)) {
+        setIsAddMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [isAddMenuOpen]);
 
   useEffect(() => {
     const status = searchParams.get("stockStatus");
@@ -231,7 +258,22 @@ export default function InventoryPage() {
     }
   };
 
-  const formatDiopter = (val: number) => (val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2));
+  const handleImportLenses = async (
+    rows: LensBatchRow[],
+    fileName: string,
+  ): Promise<LensBatchSummary> => {
+    if (!organizationId) throw new Error("Magasin introuvable.");
+
+    const summary = await createLensBatch(organizationId, rows, fileName);
+    reload();
+    toast.success(
+      `Import terminé : ${summary.createdProducts} produit(s) créé(s), ${summary.updatedProducts} incrémenté(s).`,
+    );
+    return summary;
+  };
+
+  const formatDiopter = (val: number | null | undefined) =>
+    val == null ? "—" : val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2);
 
   const renderSideOfEye = (side: string) => {
     const s = side?.toUpperCase();
@@ -402,7 +444,7 @@ export default function InventoryPage() {
   return (
     <>
       <aside></aside>
-      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[70%] lg:px-0 lg:py-8">
+      <main className="mx-auto w-full min-w-0 space-y-6 px-4 py-6 sm:px-6 lg:w-[80%] lg:px-0 lg:py-8">
         <BackButton to={`/store/${organizationId}`} />
         {!error ? (
           <div className="space-y-6">
@@ -417,14 +459,63 @@ export default function InventoryPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(true)}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-                  >
-                    <Plus className="size-4" />
-                    <span>Ajouter un produit</span>
-                  </button>
+                  <div ref={addMenuRef} className="relative inline-flex shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddMenuOpen(false);
+                        setIsModalOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-l-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary/90"
+                    >
+                      <Plus className="size-4" />
+                      <span>Ajouter</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={isAddMenuOpen}
+                      aria-label="Autres options d’ajout"
+                      onClick={() => setIsAddMenuOpen((open) => !open)}
+                      className="inline-flex items-center justify-center rounded-r-lg border-l border-white/25 bg-primary px-2 py-2 text-white transition-colors hover:bg-primary/90"
+                    >
+                      <ChevronDown className="size-4" />
+                    </button>
+
+                    {isAddMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsAddMenuOpen(false);
+                            setIsModalOpen(true);
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                        >
+                          <Plus className="size-4 text-gray-400" />
+                          <span>Ajouter un verre</span>
+                        </button>
+                        {canImportLenses && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsAddMenuOpen(false);
+                              setIsImportOpen(true);
+                            }}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                          >
+                            <Upload className="size-4 text-gray-400" />
+                            <span>Ajout multiple</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </header>
               <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
@@ -609,6 +700,12 @@ export default function InventoryPage() {
               onClose={() => setIsModalOpen(false)}
               onSubmit={handleAddLens}
               // treatments={treatments}
+            />
+
+            <ImportLensesModal
+              isOpen={isImportOpen}
+              onClose={() => setIsImportOpen(false)}
+              onSubmit={handleImportLenses}
             />
           </div>
         ) : (

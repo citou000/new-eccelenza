@@ -74,6 +74,9 @@ Apply migrations in timestamp order; do not import the previous database schema 
 8. `20261214170000_service_rpc_boundary.sql` — adds service-role-only public delegates, keeping `private` out of PostgREST's exposed schemas.
 9. `20261214180000_remove_forced_password_change.sql` — removes mandatory password-change state, RPCs, and provisioning writes without changing the private-schema exposure boundary.
 10. `20261218090000_stores_architecture.sql` — replaces organizations/branches with `stores`, `store_memberships`, `clients`, `client_store_assignments`, `store_invitations`, and `store_stock`, migrates existing data and preserves order history.
+11. `20261229120000_lens_batch_import.sql` — adds `add_store_lens_products_batch` for the CSV lens import: one transaction, server-side revalidation, and quantity added to the existing store stock.
+12. `20261230130000_lens_csv_import_format.sql` — new CSV format (`type_of_lens,side_of_eye,treatments,SPH,CYL,ADD,QTE`): nullable refraction index for CSV lenses, movement source and source file, batch RPC rewritten.
+13. `20261230140000_lens_treatment_aliases.sql` — treatment `aliases` column, missing CSV component codes (`HMC`, `ASP`, `SHMC`), batch RPC matches codes, labels and aliases.
 
 `supabase/seed.sql` intentionally creates no accounts, tenants, or business data. Create local stores through public signup. Add only explicitly approved non-production reference fixtures if needed.
 

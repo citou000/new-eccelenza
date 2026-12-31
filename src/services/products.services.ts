@@ -8,7 +8,8 @@ import type {
   Treatment,
 } from "@/types/lens.types";
 import type { Tables } from "@/types/database.types";
-import type { Database } from "@/types/database.types";
+import type { Database, Json } from "@/types/database.types";
+import type { LensBatchRow } from "@/utils/lensBatch";
 
 type GeneratedArgs = Database["public"]["Functions"]["add_store_lens_product"]["Args"];
 
@@ -19,74 +20,54 @@ export type AddLensProductArgs = Omit<GeneratedArgs, "p_axis" | "p_addition"> & 
 
 const LENS_FETCH_PAGE_SIZE = 500;
 
+export type LensBatchSummary = {
+  createdProducts: number;
+  updatedProducts: number;
+  processedRows: number;
+};
+
+type StoreLensRow = {
+  id: string;
+  lens_type: string;
+  refraction_index: number | null;
+  sphere: number;
+  cylinder: number | null;
+  axis: number | null;
+  addition: number | null;
+  side_of_eye: string;
+  quantity_on_hand: number;
+  treatment_labels: string[];
+};
+
 export async function fetchLenses(storeId: string): Promise<LensData[]> {
-  const { data: stockRows, error: stockError } = await supabase
-    .from("store_stock")
-    .select("lens_product_id, quantity_on_hand")
-    .eq("store_id", storeId);
-  if (stockError) throw stockError;
-  if (!stockRows?.length) return [];
+  // One RPC returns every lens of the store: the URL stays short whatever the stock size
+  // (long "in" filters exceed the server header limit: "request headers too large").
+  const { data, error } = await supabase.rpc("get_store_lenses", { p_store_id: storeId });
+  if (error) throw error;
 
-  const productIds = [...new Set(stockRows.map(({ lens_product_id }) => lens_product_id))];
-  const [productsResult, mappingsResult, treatments] = await Promise.all([
-    supabase.from("lens_products").select("*").in("id", productIds),
-    supabase.from("lens_product_treatments").select("*").in("lens_product_id", productIds),
-    fetchTreatments(),
-  ]);
-  if (productsResult.error) throw productsResult.error;
-  if (mappingsResult.error) throw mappingsResult.error;
-
-  const productById = new Map((productsResult.data ?? []).map((product) => [product.id, product]));
-  const stockByProduct = new Map(
-    stockRows.map((stock) => [stock.lens_product_id, stock.quantity_on_hand]),
-  );
-  const treatmentsById = new Map(
-    treatments.map(({ treatment_id, label }) => [treatment_id, label]),
-  );
-  const treatmentIdsByProduct = new Map<string, number[]>();
-  for (const mapping of mappingsResult.data ?? []) {
-    const bucket = treatmentIdsByProduct.get(mapping.lens_product_id) ?? [];
-    bucket.push(mapping.treatment_id);
-    treatmentIdsByProduct.set(mapping.lens_product_id, bucket);
-  }
-
-  return productIds.flatMap((id) => {
-    const product = productById.get(id);
-    if (!product) return [];
-    const stock = stockByProduct.get(id) ?? 0;
-    return [
-      {
-        id: product.id,
-        subCategory: (product.lens_type === "UNIFOCAL"
-          ? "UNIFOCAUX"
-          : product.lens_type) as LensCategory,
-        lensDesign: null,
-        refractionIndex: product.refraction_index,
-        sphere: product.sphere,
-        cylinder: product.cylinder,
-        axis: product.axis,
-        addition: product.addition,
-        side_of_eye: product.side_of_eye as SideOfEye,
-        stock,
-        status: getStockStatus(stock),
-        treatments: orderTreatments(
-          (treatmentIdsByProduct.get(id) ?? [])
-            .map((treatmentId) => treatmentsById.get(treatmentId))
-            .filter((label): label is string => Boolean(label)),
-        ),
-      },
-    ];
-  });
+  return ((data ?? []) as StoreLensRow[]).map((row) => ({
+    id: row.id,
+    subCategory: (row.lens_type === "UNIFOCAL" ? "UNIFOCAUX" : row.lens_type) as LensCategory,
+    lensDesign: null,
+    refractionIndex: row.refraction_index as number,
+    sphere: row.sphere,
+    cylinder: row.cylinder ?? 0,
+    axis: row.axis,
+    addition: row.addition,
+    side_of_eye: row.side_of_eye as SideOfEye,
+    stock: row.quantity_on_hand,
+    status: getStockStatus(row.quantity_on_hand),
+    treatments: orderTreatments(row.treatment_labels ?? []),
+  }));
 }
 
-export async function fetchTreatments(): Promise<Treatment[]> {
+export async function fetchTreatments(includeNonSelectable = false): Promise<Treatment[]> {
   const rows: Tables<"treatments">[] = [];
   let offset = 0;
   while (true) {
-    const { data, error } = await supabase
-      .from("treatments")
-      .select("id, code, label, is_selectable")
-      .eq("is_selectable", true)
+    let request = supabase.from("treatments").select("id, code, label, is_selectable, aliases");
+    if (!includeNonSelectable) request = request.eq("is_selectable", true);
+    const { data, error } = await request
       .order("label")
       .range(offset, offset + LENS_FETCH_PAGE_SIZE - 1);
     if (error) throw error;
@@ -95,7 +76,12 @@ export async function fetchTreatments(): Promise<Treatment[]> {
     offset += LENS_FETCH_PAGE_SIZE;
   }
 
-  return rows.map(({ id, code, label }) => ({ treatment_id: id, code, label }));
+  return rows.map(({ id, code, label, aliases }) => ({
+    treatment_id: id,
+    code,
+    label,
+    aliases: aliases ?? [],
+  }));
 }
 
 export async function createLens(storeId: string, lens: LensSubmission): Promise<string> {
@@ -133,4 +119,42 @@ export async function createLens(storeId: string, lens: LensSubmission): Promise
   if (error) throw error;
   if (!data) throw new Error("L'ajout du verre n'a retourné aucun identifiant.");
   return data;
+}
+
+/** Sends validated CSV rows to the transactional batch RPC. */
+export async function createLensBatch(
+  storeId: string,
+  rows: LensBatchRow[],
+  fileName: string,
+): Promise<LensBatchSummary> {
+  if (!storeId) throw new Error("Magasin introuvable.");
+  if (rows.length === 0) throw new Error("Aucune ligne valide à importer.");
+
+  const payload = rows.map((row) => ({
+    line: row.line,
+    lens_type: row.lensType,
+    side_of_eye: row.sideOfEye,
+    sphere: row.sphere,
+    cylinder: row.cylinder,
+    addition: row.addition,
+    quantity: row.quantity,
+    treatment_codes: row.treatmentCodes,
+  }));
+
+  const { data, error } = await supabase.rpc("add_store_lens_products_batch", {
+    p_store_id: storeId,
+    p_rows: payload as unknown as Json,
+    p_source_file: fileName,
+  });
+  if (error) throw error;
+
+  const summary = (data ?? {}) as Partial<Record<string, unknown>>;
+  const toCount = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value) ? value : 0;
+
+  return {
+    createdProducts: toCount(summary.created_products),
+    updatedProducts: toCount(summary.updated_products),
+    processedRows: toCount(summary.processed_rows),
+  };
 }

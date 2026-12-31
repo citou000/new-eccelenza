@@ -88,7 +88,7 @@ export default function SideBar({ items }: SideBarProps) {
 
   return (
     <aside
-      className={`relative flex h-screen shrink-0 flex-col justify-between border-r border-gray-200 bg-white px-3 py-5 transition-all duration-300 ${
+      className={`sticky top-0 self-start flex h-screen shrink-0 flex-col justify-between border-r border-gray-200 bg-white px-3 py-5 transition-all duration-300 ${
         isCollapsed ? "w-20" : "w-64"
       }`}
     >

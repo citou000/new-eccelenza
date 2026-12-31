@@ -203,19 +203,24 @@ export default function StoreList() {
           {authLoading || loading ? (
             <LoadingSpinner />
           ) : stores.length > 0 ? (
-            <section className="flex px-2 py-2 gap-6">
+            <section className="grid grid-cols-1 gap-4 px-2 py-2 sm:grid-cols-2 lg:grid-cols-3">
               {stores.map(
                 (storeUnit) =>
                   storeUnit.stores && (
                     <Link
                       key={storeUnit.id}
-                      className="cursor-pointer gap-4 border border-gray-200 rounded-xl flex items-center justify-center bg-white max-w-[500px] px-3 py-4"
+                      className="flex w-full min-w-0 cursor-pointer items-center gap-4 rounded-xl border border-gray-200 bg-white px-4 py-4 transition-colors hover:bg-gray-50"
                       to={`/store/${storeUnit.stores.id}`}
                     >
-                      <div className="flex size-11 items-center justify-center rounded-lg bg-gray-100">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-gray-100">
                         <Store color="gray" />
                       </div>
-                      <p>{storeUnit.stores.name}</p>
+                      <p
+                        className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900"
+                        title={storeUnit.stores.name}
+                      >
+                        {storeUnit.stores.name}
+                      </p>
                     </Link>
                   ),
               )}

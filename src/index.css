@@ -275,6 +275,21 @@ button {
 |--------------------------------------------------------------------------
 */
 
+/*
+ * Hides the scrollbar from the md breakpoint up (desktop).
+ * The scrollbar stays visible on mobile, where the container can scroll.
+ */
+@media (min-width: 48rem) {
+  .scrollbar-hidden-desktop {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-hidden-desktop::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes fadeInDown {
   from {
     opacity: 0;

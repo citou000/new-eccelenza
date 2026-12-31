@@ -643,6 +643,7 @@ export type Database = {
       };
       treatments: {
         Row: {
+          aliases: string[];
           code: string;
           id: number;
           is_selectable: boolean;
@@ -650,12 +651,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          aliases?: string[];
           code: string;
           id?: number;
           is_selectable?: boolean;
           label: string;
         };
         Update: {
+          aliases?: string[];
           code?: string;
           id?: number;
           is_selectable?: boolean;
@@ -683,6 +686,10 @@ export type Database = {
           p_treatment_ids: number[];
         };
         Returns: string;
+      };
+      add_store_lens_products_batch: {
+        Args: { p_rows: Json; p_source_file?: string; p_store_id: string };
+        Returns: Json;
       };
       adjust_store_stock: {
         Args: {
@@ -721,6 +728,21 @@ export type Database = {
       };
       debug_auth_context: { Args: Record<PropertyKey, never>; Returns: Json };
       expire_store_invitations: { Args: { p_store_id: string }; Returns: number };
+      get_store_lenses: {
+        Args: { p_store_id: string };
+        Returns: {
+          addition: number | null;
+          axis: number | null;
+          cylinder: number | null;
+          id: string;
+          lens_type: string;
+          quantity_on_hand: number;
+          refraction_index: number | null;
+          side_of_eye: string;
+          sphere: number;
+          treatment_labels: string[];
+        }[];
+      };
       place_client_order: {
         Args: {
           p_client_id: string;

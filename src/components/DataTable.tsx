@@ -179,10 +179,8 @@ export default function DataTable<T extends Record<string, any>>({
   const isClickableRow = Boolean(onRowClick || onSelectLens);
 
   return (
-    <div
-      className={`bg-white rounded-xl border border-gray-300 shadow-xs overflow-hidden transition-all flex max-h-[calc(100vh-20rem)] min-h-0 flex-col ${className}`}
-    >
-      <div className="min-h-0 flex-1 overflow-auto">
+    <div className={`w-full bg-white transition-all flex flex-col ${className}`}>
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm border-collapse bg-white">
           <thead>
             <tr className="border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider">
@@ -333,11 +331,11 @@ export default function DataTable<T extends Record<string, any>>({
         totalFilteredCount !== undefined &&
         totalFilteredCount > displayedData.length &&
         onLoadMore && (
-          <div className="flex justify-end border-t border-gray-200 bg-gray-50/80 px-4 py-3">
+          <div className="flex justify-center px-4 py-3">
             <button
               type="button"
               onClick={onLoadMore}
-              className="bg-primary hover:bg-primary-hover text-white px-4 py-1.5 rounded-lg flex items-center gap-1.5 font-medium transition-colors cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors cursor-pointer hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>Charger plus</span>
             </button>

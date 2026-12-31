@@ -342,7 +342,7 @@ export default function AddLensModal({ isOpen, onClose, onSubmit }: AddLensModal
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+      <div className="scrollbar-hidden-desktop max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-5">
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Ajouter un verre</h2>

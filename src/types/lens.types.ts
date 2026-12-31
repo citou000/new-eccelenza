@@ -35,6 +35,7 @@ export interface Treatment {
   treatment_id: number;
   code: string;
   label: string;
+  aliases?: string[];
 }
 
 export type EyeSide = Record<LensCategory, SideOfEye[]>;
