@@ -16,6 +16,10 @@ major_version = 17
 enabled = true
 sql_paths = ["./seed.sql"]
 
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
 [studio]
 enabled = true
 port = 54323
@@ -28,16 +32,37 @@ pop3_port = 54326
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/**"]
+site_url = "https://admin.eccelenza.shop"
+additional_redirect_urls = [
+  "https://admin.eccelenza.shop",
+  "https://admin.eccelenza.shop/**",
+  "https://new-eccelenza-citoujean-gmailcoms-projects.vercel.app/",
+  "https://new-eccelenza-citoujean-gmailcoms-projects.vercel.app/**",
+  "https://new-*-eccelenza-citoujean-gmailcoms-projects.vercel.app",
+  "https://new-*-eccelenza-citoujean-gmailcoms-projects.vercel.app/**",
+]
 enable_signup = true
 
 [auth.email]
 enabled = true
-enable_confirmations = false
+enable_confirmations = true
 double_confirm_changes = true
-secure_password_change = true
+secure_password_change = false
+otp_length = 8
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.rate_limit]
+email_sent = 25
+
+[auth.sms]
+enable_confirmations = true
 
 # [auth.email.template.invite]
 # subject = "You are invited to join Eccelenza"
 # content_path = "./supabase/templates/invite.html"
+
+[storage.vector]
+enabled = false

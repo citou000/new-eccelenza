@@ -63,8 +63,8 @@ export default function AcceptInvitationPage() {
         });
         if (error) throw error;
       }
-      const storeId = await acceptStoreInvitation(invitationId);
-      void navigate(`/${storeId}`, { replace: true });
+      await acceptStoreInvitation(invitationId);
+      void navigate("/store", { replace: true });
     } catch (error: unknown) {
       console.error("Store invitation acceptance failed:", error);
       toast.error(error instanceof Error ? error.message : "Impossible d'accepter l'invitation.");
